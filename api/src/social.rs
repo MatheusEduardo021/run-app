@@ -9,7 +9,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use jsonwebtoken::{decode, decode_header, jwk::JwkSet, Algorithm, DecodingKey, Validation};
+use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header, jwk::JwkSet};
 use serde::Deserialize;
 use tokio::sync::RwLock;
 
@@ -49,17 +49,27 @@ type KeyMap = HashMap<String, (DecodingKey, Algorithm)>;
 /// De onde vêm as chaves que validam a assinatura.
 pub enum KeySource {
     /// JWKS do provedor, baixado e guardado em cache por [`KEYS_TTL`].
-    Remote { url: String, cache: RwLock<Option<(Instant, KeyMap)>> },
+    Remote {
+        url: String,
+        cache: RwLock<Option<(Instant, KeyMap)>>,
+    },
     /// Chaves fixas (usado nos testes).
     Static(KeyMap),
 }
 
 impl KeySource {
     pub fn remote(url: &str) -> Self {
-        KeySource::Remote { url: url.to_string(), cache: RwLock::new(None) }
+        KeySource::Remote {
+            url: url.to_string(),
+            cache: RwLock::new(None),
+        }
     }
 
-    async fn key(&self, http: &reqwest::Client, kid: &str) -> Result<(DecodingKey, Algorithm), ApiError> {
+    async fn key(
+        &self,
+        http: &reqwest::Client,
+        kid: &str,
+    ) -> Result<(DecodingKey, Algorithm), ApiError> {
         match self {
             KeySource::Static(keys) => keys.get(kid).cloned().ok_or(ApiError::Unauthorized),
             KeySource::Remote { url, cache } => {
@@ -111,7 +121,12 @@ pub struct Provider {
 }
 
 impl Provider {
-    pub fn new(name: &'static str, issuers: &[&str], audiences: Vec<String>, keys: KeySource) -> Self {
+    pub fn new(
+        name: &'static str,
+        issuers: &[&str],
+        audiences: Vec<String>,
+        keys: KeySource,
+    ) -> Self {
         Self {
             name,
             issuers: issuers.iter().map(|s| s.to_string()).collect(),
@@ -121,16 +136,33 @@ impl Provider {
     }
 
     pub fn google(client_ids: Vec<String>) -> Self {
-        Self::new("google", GOOGLE_ISSUERS, client_ids, KeySource::remote(GOOGLE_JWKS_URL))
+        Self::new(
+            "google",
+            GOOGLE_ISSUERS,
+            client_ids,
+            KeySource::remote(GOOGLE_JWKS_URL),
+        )
     }
 
     pub fn apple(client_ids: Vec<String>) -> Self {
-        Self::new("apple", APPLE_ISSUERS, client_ids, KeySource::remote(APPLE_JWKS_URL))
+        Self::new(
+            "apple",
+            APPLE_ISSUERS,
+            client_ids,
+            KeySource::remote(APPLE_JWKS_URL),
+        )
     }
 
-    pub async fn verify(&self, http: &reqwest::Client, token: &str) -> Result<IdentityClaims, ApiError> {
+    pub async fn verify(
+        &self,
+        http: &reqwest::Client,
+        token: &str,
+    ) -> Result<IdentityClaims, ApiError> {
         if self.audiences.is_empty() {
-            return Err(ApiError::Unavailable(format!("login com {} não está configurado no servidor", self.name)));
+            return Err(ApiError::Unavailable(format!(
+                "login com {} não está configurado no servidor",
+                self.name
+            )));
         }
         let header = decode_header(token).map_err(|_| ApiError::Unauthorized)?;
         let kid = header.kid.ok_or(ApiError::Unauthorized)?;
@@ -166,6 +198,10 @@ impl SocialAuth {
             .timeout(Duration::from_secs(10))
             .build()
             .expect("cliente HTTP");
-        Self { http, google, apple }
+        Self {
+            http,
+            google,
+            apple,
+        }
     }
 }

@@ -1,0 +1,6 @@
+# Fica fora da imagem: build local, bancos, segredos.
+target/
+target-verify/
+*.db
+*.db-*
+.env

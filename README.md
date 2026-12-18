@@ -22,7 +22,8 @@ No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os text
 | `mobile/` | o app Expo / React Native |
 | `api/` | API em Rust: login (e-mail/senha, Google e Apple) e metas em grupo (veja [api/README.md](api/README.md)) |
 
-Para entrar no app, a API precisa estar rodando (`cd api` e `cargo run`). O app procura a API no mesmo IP do PC do `expo start`, porta 3000.
+Para entrar no app, a API precisa estar rodando. Em desenvolvimento: `cd api` e `cargo run`; o app procura a API no mesmo IP do PC do `expo start`, porta 3000.
+Publicada (grátis, Render + Turso): veja "Publicar de graça" no [README da API](api/README.md) e use `EXPO_PUBLIC_API_URL` no app.
 O login com a Apple funciona no Expo Go; o login com Google precisa de um development build (veja o README da API).
 
 ## Comandos úteis (dentro de `mobile/`)

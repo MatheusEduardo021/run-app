@@ -1,0 +1,25 @@
+# Blueprint do Render: cria a API no plano gratuito a partir deste repositório.
+# No painel do Render: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: pace-api
+    runtime: docker
+    plan: free
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    # Só faz deploy de novo quando algo dentro de api/ mudar.
+    buildFilter:
+      paths:
+        - api/**
+    envVars:
+      # O Render gera um segredo aleatório e fixo na primeira vez.
+      - key: JWT_SECRET
+        generateValue: true
+      # Preenchidos por você no painel (sync: false = o Render pede o valor ao criar).
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

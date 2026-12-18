@@ -1,10 +1,11 @@
 use std::{env, net::SocketAddr, sync::Arc};
 
 use pace_api::{
-    auth::JwtKeys,
-    db, router,
-    social::{Provider, SocialAuth},
     AppState,
+    auth::JwtKeys,
+    db::Db,
+    router,
+    social::{Provider, SocialAuth},
 };
 use tracing_subscriber::EnvFilter;
 
@@ -15,15 +16,17 @@ async fn main() {
 
     tracing_subscriber::fmt()
         .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| "pace_api=info,tower_http=info".into()),
+            EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "pace_api=info,tower_http=info".into()),
         )
         .init();
     if let Some(path) = &env_file {
         tracing::info!("configuração lida de {}", path.display());
     }
 
-    let database_url = env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite://pace.db".into());
+    // BIND_ADDR tem prioridade; senão usa a porta que a hospedagem informar em PORT (o Render faz isso).
     let addr: SocketAddr = env::var("BIND_ADDR")
+        .or_else(|_| env::var("PORT").map(|port| format!("0.0.0.0:{port}")))
         .unwrap_or_else(|_| "0.0.0.0:3000".into())
         .parse()
         .expect("BIND_ADDR inválido (ex.: 0.0.0.0:3000)");
@@ -41,29 +44,52 @@ async fn main() {
         }
     };
 
-    let pool = db::connect(&database_url)
-        .await
-        .expect("não foi possível abrir o banco");
+    // Com TURSO_DATABASE_URL usa o banco na nuvem; senão, um arquivo SQLite local.
+    let db = match env::var("TURSO_DATABASE_URL")
+        .ok()
+        .filter(|u| !u.trim().is_empty())
+    {
+        Some(url) => {
+            let token = env::var("TURSO_AUTH_TOKEN")
+                .expect("TURSO_AUTH_TOKEN é obrigatório junto com TURSO_DATABASE_URL");
+            tracing::info!("banco: Turso ({url})");
+            Db::open_remote(url.trim(), token.trim()).await
+        }
+        None => {
+            let path = env::var("DATABASE_URL").unwrap_or_else(|_| "pace.db".into());
+            tracing::info!("banco: arquivo local {path}");
+            Db::open_local(&path).await
+        }
+    }
+    .expect("não foi possível abrir o banco");
 
     // Client IDs aceitos (separados por vírgula). Sem GOOGLE_CLIENT_IDS, o login com Google fica desligado.
     let google_ids = list_env("GOOGLE_CLIENT_IDS", "");
     // Na Apple o "client ID" é o bundle ID do app; host.exp.Exponent é o do Expo Go.
-    let apple_ids = list_env("APPLE_CLIENT_IDS", "com.matheuseduardo021.pace,host.exp.Exponent");
+    let apple_ids = list_env(
+        "APPLE_CLIENT_IDS",
+        "com.matheuseduardo021.pace,host.exp.Exponent",
+    );
     if google_ids.is_empty() {
         tracing::warn!("GOOGLE_CLIENT_IDS não definido: login com Google desligado");
     }
 
     let state = AppState {
-        db: pool,
+        db,
         jwt: Arc::new(JwtKeys::new(&secret)),
-        social: Arc::new(SocialAuth::new(Provider::google(google_ids), Provider::apple(apple_ids))),
+        social: Arc::new(SocialAuth::new(
+            Provider::google(google_ids),
+            Provider::apple(apple_ids),
+        )),
     };
 
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("não foi possível abrir a porta");
     tracing::info!("API ouvindo em http://{addr}");
-    axum::serve(listener, router(state)).await.expect("servidor");
+    axum::serve(listener, router(state))
+        .await
+        .expect("servidor");
 }
 
 fn list_env(name: &str, default: &str) -> Vec<String> {

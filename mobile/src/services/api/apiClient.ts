@@ -54,7 +54,36 @@ type RequestOptions = {
   token?: string | null;
 };
 
-const TIMEOUT_MS = 15_000;
+/**
+ * A API gratuita (Render) "dorme" sem uso e leva cerca de 1 minuto para acordar.
+ * Por isso a espera é longa, e depois de alguns segundos avisamos quem está ouvindo
+ * (a tela de login mostra "acordando o servidor").
+ */
+const TIMEOUT_MS = 90_000;
+const SLOW_AFTER_MS = 4_000;
+
+let slowRequests = 0;
+const slowListeners = new Set<(isWaking: boolean) => void>();
+
+function setSlow(delta: 1 | -1) {
+  const wasWaking = slowRequests > 0;
+  slowRequests += delta;
+  const isWaking = slowRequests > 0;
+  if (wasWaking !== isWaking) slowListeners.forEach((listener) => listener(isWaking));
+}
+
+/** Avisa quando há requisições demorando (servidor acordando). Devolve a função para parar de ouvir. */
+export function subscribeServerWaking(listener: (isWaking: boolean) => void): () => void {
+  slowListeners.add(listener);
+  return () => {
+    slowListeners.delete(listener);
+  };
+}
+
+/** Chama a API só para ela começar a acordar (ex.: ao abrir a tela de login). Ignora erros. */
+export function wakeServer(): void {
+  apiRequest<unknown>('/health').catch(() => undefined);
+}
 
 export async function apiRequest<T>(path: string, { method = 'GET', body, token }: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
@@ -63,6 +92,11 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, token 
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let markedSlow = false;
+  const slowTimer = setTimeout(() => {
+    markedSlow = true;
+    setSlow(1);
+  }, SLOW_AFTER_MS);
 
   let response: Response;
   try {
@@ -76,6 +110,8 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, token 
     throw new NetworkError();
   } finally {
     clearTimeout(timer);
+    clearTimeout(slowTimer);
+    if (markedSlow) setSlow(-1);
   }
 
   const data: unknown = await response.json().catch(() => null);

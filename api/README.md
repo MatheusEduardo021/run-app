@@ -1,6 +1,6 @@
 # Pace API (Rust)
 
-API de cadastro e login por e-mail/senha, **Google** e **Apple** ("Entrar com a Apple" / iCloud), e de **metas em grupo** entre amigos. Feita com **axum**, **SQLite** (via sqlx), senhas com **Argon2id** e tokens **JWT** (HS256, validade de 7 dias).
+API de cadastro e login por e-mail/senha, **Google** e **Apple** ("Entrar com a Apple" / iCloud), e de **metas em grupo** entre amigos. Feita com **axum**, **SQLite** (via libsql: arquivo local ou **Turso** na nuvem), senhas com **Argon2id** e tokens **JWT** (HS256, validade de 7 dias).
 
 ## Rodar
 
@@ -20,8 +20,10 @@ Com um `JWT_SECRET` fixo no `.env`, reiniciar a API não derruba o login de ning
 | `JWT_SECRET` | aleatório a cada início (tokens caem ao reiniciar) | segredo que assina os tokens, mínimo 32 caracteres |
 | `GOOGLE_CLIENT_IDS` | vazio (Google desligado) | client IDs do Google aceitos, separados por vírgula (iOS e Web) |
 | `APPLE_CLIENT_IDS` | `com.matheuseduardo021.pace,host.exp.Exponent` | bundle IDs aceitos (`host.exp.Exponent` é o Expo Go) |
-| `DATABASE_URL` | `sqlite://pace.db` | arquivo do banco (criado automaticamente) |
-| `BIND_ADDR` | `0.0.0.0:3000` | endereço/porta do servidor |
+| `DATABASE_URL` | `pace.db` | arquivo do banco local (criado automaticamente); ignorado se houver Turso |
+| `TURSO_DATABASE_URL` | vazio (usa o arquivo local) | banco no Turso, ex.: `libsql://pace-seuusuario.turso.io` |
+| `TURSO_AUTH_TOKEN` | — | token do banco no Turso (obrigatório junto com a URL) |
+| `BIND_ADDR` | `0.0.0.0:$PORT` ou `0.0.0.0:3000` | endereço/porta do servidor (o Render informa a porta em `PORT`) |
 | `RUST_LOG` | `pace_api=info,tower_http=info` | nível de log |
 
 Testes: `cargo test`. Lint: `cargo clippy --all-targets`.
@@ -71,7 +73,7 @@ Para testar do iPhone no Expo Go, use o IP do PC na rede local (ex.: `http://192
 
 ## Compilador no Windows
 
-O projeto usa o toolchain **GNU** do Rust (fixado em `rust-toolchain.toml`) com o **MinGW-w64** (WinLibs) para compilar o SQLite embutido, sem precisar do Visual Studio.
+Neste PC o Rust usa o toolchain **GNU** (`rustup default stable-x86_64-pc-windows-gnu`) com o **MinGW-w64** (WinLibs) para compilar o SQLite embutido, sem precisar do Visual Studio.
 Se `cargo build` reclamar de `gcc` ou `dlltool`, abra um terminal novo (para pegar o PATH atualizado) ou instale o MinGW:
 
 ```powershell
@@ -90,3 +92,17 @@ O "Entrar com a Apple" funciona no Expo Go sem configuração. No build próprio
 "Sign in with Apple" no App ID (o EAS faz isso sozinho com `ios.usesAppleSignIn`).
 
 Em produção, a API precisa estar em **HTTPS**: o iPhone bloqueia HTTP comum fora do desenvolvimento.
+
+## Publicar de graça (Render + Turso)
+
+- **Turso** guarda o banco (SQLite na nuvem, plano gratuito).
+- **Render** roda a API a partir deste repositório (plano gratuito, usando o `Dockerfile` desta pasta e o `render.yaml` da raiz).
+
+1. No Turso, crie um banco e gere um token: `TURSO_DATABASE_URL` (`libsql://...`) e `TURSO_AUTH_TOKEN`.
+2. No Render: **New > Blueprint**, escolha este repositório e cole as duas variáveis do Turso. O `JWT_SECRET` é gerado pelo Render.
+3. Teste `https://<seu-servico>.onrender.com/health`, que deve responder `ok`.
+
+No plano gratuito a API dorme depois de 15 minutos sem uso e leva cerca de 1 minuto para acordar. O app espera até 90 segundos
+e mostra "Acordando o servidor…" na tela de login. O GitHub Actions (`.github/workflows/api.yml`) roda os testes e monta a mesma
+imagem Docker a cada mudança em `api/`.
+

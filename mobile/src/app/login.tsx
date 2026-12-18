@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { AppIcon, AppText, BrandLogo, Button, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { EmailPasswordForm } from '@/features/auth/components/EmailPasswordForm';
 import { SocialSignInButtons } from '@/features/auth/components/SocialSignInButtons';
+import { useServerWaking } from '@/hooks/useServerWaking';
+import { wakeServer } from '@/services/api/apiClient';
 import { colors, radius, spacing } from '@/theme';
 
 type Mode = 'login' | 'register';
@@ -18,6 +20,12 @@ export default function LoginScreen() {
   const [mode, setMode] = useState<Mode>('login');
   const [busyProvider, setBusyProvider] = useState<'apple' | 'google' | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const isServerWaking = useServerWaking();
+
+  // O servidor gratuito dorme sem uso: já começa a acordá-lo enquanto a pessoa digita.
+  useEffect(() => {
+    wakeServer();
+  }, []);
 
   const showError = (error: unknown) => {
     const message = error instanceof Error ? error.message : 'Tente novamente.';
@@ -64,6 +72,15 @@ export default function LoginScreen() {
             Use sua conta Apple (iCloud), Google ou e-mail. Suas corridas continuam salvas neste aparelho.
           </AppText>
         </View>
+
+        {isServerWaking ? (
+          <View style={styles.infoBox} accessibilityRole="alert">
+            <AppIcon name="time" size={18} color={colors.primaryDark} />
+            <AppText variant="body" color={colors.textSecondary} style={styles.errorText}>
+              Acordando o servidor… isso leva até 1 minuto quando o app fica um tempo sem uso.
+            </AppText>
+          </View>
+        ) : null}
 
         {errorMessage ? (
           <View style={styles.errorBox} accessibilityRole="alert">
@@ -132,6 +149,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.danger,
+    backgroundColor: colors.surface,
+  },
+  infoBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.sm,
     backgroundColor: colors.surface,
   },
   errorText: {

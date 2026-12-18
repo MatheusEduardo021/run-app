@@ -1,0 +1,38 @@
+# Confere a API a cada mudança em api/: testes e a mesma imagem Docker que o Render usa.
+name: API
+
+on:
+  push:
+    branches: [master]
+    paths: ["api/**", ".github/workflows/api.yml"]
+  pull_request:
+    paths: ["api/**", ".github/workflows/api.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pace-api api
+      - name: A imagem sobe e responde /health
+        run: |
+          docker run -d --name api -p 3000:3000 -e JWT_SECRET=segredo-so-para-o-teste-do-ci-123456 pace-api
+          for i in $(seq 1 20); do curl -fs localhost:3000/health && exit 0; sleep 1; done
+          docker logs api; exit 1

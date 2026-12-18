@@ -10,22 +10,23 @@ use std::{
 };
 
 use argon2::{
-    password_hash::{PasswordHasher, PasswordVerifier},
     Argon2,
+    password_hash::{PasswordHasher, PasswordVerifier},
 };
 use axum::{
-    extract::{FromRequestParts, State},
-    http::{header::AUTHORIZATION, request::Parts, StatusCode},
     Json,
+    extract::{FromRequestParts, State},
+    http::{StatusCode, header::AUTHORIZATION, request::Parts},
 };
-use jsonwebtoken::{decode, encode, Algorithm, DecodingKey, EncodingKey, Header, Validation};
+use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
+use libsql::{Row, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
-use sqlx::SqlitePool;
 
 use crate::{
+    AppState,
+    db::{self, Col, Db, FromRow},
     error::ApiError,
     social::{IdentityClaims, Provider},
-    AppState,
 };
 
 pub const TOKEN_TTL_SECS: u64 = 60 * 60 * 24 * 7; // 7 dias
@@ -74,12 +75,23 @@ pub struct AppleLogin {
     pub name: Option<String>,
 }
 
-#[derive(Serialize, Deserialize, Debug, sqlx::FromRow)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct UserResponse {
     pub id: i64,
     pub email: Option<String>,
     pub name: Option<String>,
     pub created_at: String,
+}
+
+impl FromRow for UserResponse {
+    fn from_row(row: &Row) -> Result<Self, ApiError> {
+        Ok(Self {
+            id: db::get(row, 0)?,
+            email: db::get(row, 1)?,
+            name: db::get(row, 2)?,
+            created_at: db::get(row, 3)?,
+        })
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -102,21 +114,22 @@ pub async fn register(
 
     let hash = hash_password(body.password).await?;
 
-    let row: Result<UserResponse, sqlx::Error> = sqlx::query_as(
-        "INSERT INTO users (email, password_hash) VALUES (?, ?)
-         RETURNING id, email, name, created_at",
-    )
-    .bind(&email)
-    .bind(&hash)
-    .fetch_one(&state.db)
-    .await;
+    // Se o e-mail já existir, o INSERT não faz nada e não devolve linha.
+    let rows = state
+        .db
+        .conn()
+        .await?
+        .query(
+            "INSERT INTO users (email, password_hash) VALUES (?1, ?2)
+             ON CONFLICT (email) DO NOTHING
+             RETURNING id, email, name, created_at",
+            params![email, hash],
+        )
+        .await?;
 
-    match row {
-        Ok(user) => Ok((StatusCode::CREATED, Json(user))),
-        Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
-            Err(ApiError::Conflict("e-mail já cadastrado".into()))
-        }
-        Err(e) => Err(e.into()),
+    match db::first::<UserResponse>(rows).await? {
+        Some(user) => Ok((StatusCode::CREATED, Json(user))),
+        None => Err(ApiError::Conflict("e-mail já cadastrado".into())),
     }
 }
 
@@ -127,11 +140,16 @@ pub async fn login(
 ) -> Result<Json<TokenResponse>, ApiError> {
     let email = body.email.trim().to_lowercase();
 
-    let row: Option<(i64, Option<String>)> =
-        sqlx::query_as("SELECT id, password_hash FROM users WHERE email = ?")
-            .bind(&email)
-            .fetch_optional(&state.db)
-            .await?;
+    let rows = state
+        .db
+        .conn()
+        .await?
+        .query(
+            "SELECT id, password_hash FROM users WHERE email = ?1",
+            params![email],
+        )
+        .await?;
+    let row: Option<(i64, Option<String>)> = db::first(rows).await?;
 
     // Sem usuário (ou conta só de Google/Apple, sem senha): verifica contra um hash falso
     // para o tempo de resposta não revelar quais e-mails existem.
@@ -167,7 +185,9 @@ pub async fn apple(
     Json(body): Json<AppleLogin>,
 ) -> Result<Json<TokenResponse>, ApiError> {
     let provider = &state.social.apple;
-    let claims = provider.verify(&state.social.http, &body.identity_token).await?;
+    let claims = provider
+        .verify(&state.social.http, &body.identity_token)
+        .await?;
     let name = body
         .name
         .map(|n| n.trim().chars().take(MAX_NAME_LEN).collect::<String>())
@@ -180,21 +200,25 @@ pub async fn apple(
 /// - liga a uma conta existente com o mesmo e-mail, **se o provedor confirmou o e-mail**;
 /// - senão cria um usuário novo.
 async fn find_or_create_social_user(
-    db: &SqlitePool,
+    db: &Db,
     provider: &Provider,
     claims: &IdentityClaims,
     name: Option<String>,
 ) -> Result<i64, ApiError> {
-    let mut tx = db.begin().await?;
+    let conn = db.conn().await?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .await?;
 
-    let existing: Option<(i64,)> =
-        sqlx::query_as("SELECT user_id FROM identities WHERE provider = ? AND subject = ?")
-            .bind(provider.name)
-            .bind(&claims.sub)
-            .fetch_optional(&mut *tx)
-            .await?;
+    let rows = tx
+        .query(
+            "SELECT user_id FROM identities WHERE provider = ?1 AND subject = ?2",
+            params![provider.name, claims.sub.as_str()],
+        )
+        .await?;
+    let existing: Option<Col<i64>> = db::first(rows).await?;
 
-    let user_id = if let Some((id,)) = existing {
+    let user_id = if let Some(Col(id)) = existing {
         id
     } else {
         let verified_email = claims
@@ -203,45 +227,48 @@ async fn find_or_create_social_user(
             .filter(|_| claims.email_verified())
             .map(|e| e.trim().to_lowercase());
 
-        let by_email: Option<(i64,)> = match &verified_email {
+        let by_email: Option<Col<i64>> = match &verified_email {
             Some(email) => {
-                sqlx::query_as("SELECT id FROM users WHERE email = ?")
-                    .bind(email)
-                    .fetch_optional(&mut *tx)
-                    .await?
+                let rows = tx
+                    .query(
+                        "SELECT id FROM users WHERE email = ?1",
+                        params![email.as_str()],
+                    )
+                    .await?;
+                db::first(rows).await?
             }
             None => None,
         };
 
         let id = match by_email {
-            Some((id,)) => id,
+            Some(Col(id)) => id,
             None => {
-                let (id,): (i64,) =
-                    sqlx::query_as("INSERT INTO users (email, name) VALUES (?, ?) RETURNING id")
-                        .bind(&verified_email)
-                        .bind(&name)
-                        .fetch_one(&mut *tx)
-                        .await?;
+                let rows = tx
+                    .query(
+                        "INSERT INTO users (email, name) VALUES (?1, ?2) RETURNING id",
+                        params![verified_email.clone(), name.clone()],
+                    )
+                    .await?;
+                let Col(id): Col<i64> = db::one(rows).await?;
                 id
             }
         };
 
-        sqlx::query("INSERT INTO identities (provider, subject, user_id) VALUES (?, ?, ?)")
-            .bind(provider.name)
-            .bind(&claims.sub)
-            .bind(id)
-            .execute(&mut *tx)
-            .await?;
+        tx.execute(
+            "INSERT INTO identities (provider, subject, user_id) VALUES (?1, ?2, ?3)",
+            params![provider.name, claims.sub.as_str(), id],
+        )
+        .await?;
         id
     };
 
     // Completa o nome se ainda não tiver um.
-    if name.is_some() {
-        sqlx::query("UPDATE users SET name = ? WHERE id = ? AND name IS NULL")
-            .bind(&name)
-            .bind(user_id)
-            .execute(&mut *tx)
-            .await?;
+    if let Some(name) = &name {
+        tx.execute(
+            "UPDATE users SET name = ?1 WHERE id = ?2 AND name IS NULL",
+            params![name.as_str(), user_id],
+        )
+        .await?;
     }
 
     tx.commit().await?;
@@ -251,18 +278,26 @@ async fn find_or_create_social_user(
 // ---------- rota protegida ----------
 
 /// `GET /auth/me` — dados do usuário dono do token.
-pub async fn me(State(state): State<AppState>, user: AuthUser) -> Result<Json<UserResponse>, ApiError> {
+pub async fn me(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> Result<Json<UserResponse>, ApiError> {
     fetch_user(&state.db, user.id)
         .await?
         .map(Json)
         .ok_or(ApiError::Unauthorized)
 }
 
-async fn fetch_user(db: &SqlitePool, id: i64) -> Result<Option<UserResponse>, ApiError> {
-    Ok(sqlx::query_as("SELECT id, email, name, created_at FROM users WHERE id = ?")
-        .bind(id)
-        .fetch_optional(db)
-        .await?)
+async fn fetch_user(db: &Db, id: i64) -> Result<Option<UserResponse>, ApiError> {
+    let rows = db
+        .conn()
+        .await?
+        .query(
+            "SELECT id, email, name, created_at FROM users WHERE id = ?1",
+            params![id],
+        )
+        .await?;
+    db::first(rows).await
 }
 
 async fn issue_token(state: &AppState, user_id: i64) -> Result<TokenResponse, ApiError> {
@@ -270,7 +305,11 @@ async fn issue_token(state: &AppState, user_id: i64) -> Result<TokenResponse, Ap
         .await?
         .ok_or_else(|| ApiError::Internal(format!("usuário {user_id} sumiu")))?;
     let now = now_secs();
-    let claims = Claims { sub: user_id.to_string(), iat: now, exp: now + TOKEN_TTL_SECS };
+    let claims = Claims {
+        sub: user_id.to_string(),
+        iat: now,
+        exp: now + TOKEN_TTL_SECS,
+    };
     let token = encode(&Header::new(Algorithm::HS256), &claims, &state.jwt.encoding)
         .map_err(|e| ApiError::Internal(e.to_string()))?;
     Ok(TokenResponse {
@@ -299,9 +338,17 @@ impl FromRequestParts<AppState> for AuthUser {
             .and_then(|v| v.strip_prefix("Bearer "))
             .ok_or(ApiError::Unauthorized)?;
 
-        let data = decode::<Claims>(token, &state.jwt.decoding, &Validation::new(Algorithm::HS256))
+        let data = decode::<Claims>(
+            token,
+            &state.jwt.decoding,
+            &Validation::new(Algorithm::HS256),
+        )
+        .map_err(|_| ApiError::Unauthorized)?;
+        let id = data
+            .claims
+            .sub
+            .parse()
             .map_err(|_| ApiError::Unauthorized)?;
-        let id = data.claims.sub.parse().map_err(|_| ApiError::Unauthorized)?;
         Ok(AuthUser { id })
     }
 }

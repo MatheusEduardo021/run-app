@@ -9,14 +9,19 @@
 //!   ao pedir o progresso. Assim a semana (domingo a sábado) e o mês seguem o fuso de cada um.
 
 use axum::{
+    Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    Json,
 };
+use libsql::{Connection, Row, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
-use sqlx::SqlitePool;
 
-use crate::{auth::AuthUser, error::ApiError, AppState};
+use crate::{
+    AppState,
+    auth::AuthUser,
+    db::{self, Col, FromRow},
+    error::ApiError,
+};
 
 /// Consulta base de um grupo visto por um membro (`me`). Macro para dar `concat!` em SQL estático.
 macro_rules! group_select {
@@ -37,22 +42,58 @@ const INVITE_LEN: usize = 6;
 
 // ---------- tipos ----------
 
-#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, sqlx::Type)]
+#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
-#[sqlx(rename_all = "lowercase")]
 pub enum Period {
     Week,
     Month,
 }
 
-#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, sqlx::Type)]
+#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
-#[sqlx(rename_all = "lowercase")]
 pub enum TargetKind {
     /// Soma da distância, em metros.
     Distance,
     /// Número de corridas.
     Runs,
+}
+
+impl Period {
+    fn as_str(self) -> &'static str {
+        match self {
+            Period::Week => "week",
+            Period::Month => "month",
+        }
+    }
+
+    fn parse(s: &str) -> Result<Self, ApiError> {
+        match s {
+            "week" => Ok(Period::Week),
+            "month" => Ok(Period::Month),
+            _ => Err(ApiError::Internal(format!(
+                "período desconhecido no banco: {s}"
+            ))),
+        }
+    }
+}
+
+impl TargetKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            TargetKind::Distance => "distance",
+            TargetKind::Runs => "runs",
+        }
+    }
+
+    fn parse(s: &str) -> Result<Self, ApiError> {
+        match s {
+            "distance" => Ok(TargetKind::Distance),
+            "runs" => Ok(TargetKind::Runs),
+            _ => Err(ApiError::Internal(format!(
+                "tipo de alvo desconhecido no banco: {s}"
+            ))),
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -72,7 +113,7 @@ pub struct JoinGroup {
     pub display_name: String,
 }
 
-#[derive(Serialize, Deserialize, Debug, sqlx::FromRow)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct GroupSummary {
     pub id: i64,
     pub name: String,
@@ -85,7 +126,7 @@ pub struct GroupSummary {
     pub joined_at_ms: i64,
 }
 
-#[derive(Serialize, Deserialize, Debug, sqlx::FromRow)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct MemberProgress {
     pub user_id: i64,
     pub display_name: String,
@@ -94,7 +135,7 @@ pub struct MemberProgress {
     pub is_me: bool,
 }
 
-#[derive(Serialize, Deserialize, Debug, sqlx::FromRow)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct FeedItem {
     pub display_name: String,
     pub is_me: bool,
@@ -102,6 +143,46 @@ pub struct FeedItem {
     pub started_at_ms: i64,
     pub distance_m: f64,
     pub duration_ms: i64,
+}
+
+impl FromRow for GroupSummary {
+    fn from_row(row: &Row) -> Result<Self, ApiError> {
+        Ok(Self {
+            id: db::get(row, 0)?,
+            name: db::get(row, 1)?,
+            period: Period::parse(&db::get::<String>(row, 2)?)?,
+            target_kind: TargetKind::parse(&db::get::<String>(row, 3)?)?,
+            target_value: db::get(row, 4)?,
+            invite_code: db::get(row, 5)?,
+            member_count: db::get(row, 6)?,
+            joined_at_ms: db::get(row, 7)?,
+        })
+    }
+}
+
+impl FromRow for MemberProgress {
+    fn from_row(row: &Row) -> Result<Self, ApiError> {
+        Ok(Self {
+            user_id: db::get(row, 0)?,
+            display_name: db::get(row, 1)?,
+            distance_m: db::get(row, 2)?,
+            run_count: db::get(row, 3)?,
+            is_me: db::get::<bool>(row, 4)?,
+        })
+    }
+}
+
+impl FromRow for FeedItem {
+    fn from_row(row: &Row) -> Result<Self, ApiError> {
+        Ok(Self {
+            display_name: db::get(row, 0)?,
+            is_me: db::get::<bool>(row, 1)?,
+            local_date: db::get(row, 2)?,
+            started_at_ms: db::get(row, 3)?,
+            distance_m: db::get(row, 4)?,
+            duration_ms: db::get(row, 5)?,
+        })
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -155,44 +236,48 @@ pub async fn create(
     let display_name = clean_name(&body.display_name, "seu nome")?;
     validate_target(body.target_kind, body.target_value)?;
 
-    let mut tx = state.db.begin().await?;
+    let conn = state.db.conn().await?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .await?;
     let mut group_id = None;
-    // Código aleatório; em caso (raro) de repetição, tenta outro.
+    // Código aleatório; se (raramente) já existir, o INSERT não faz nada e tentamos outro.
     for _ in 0..5 {
         let code = new_invite_code()?;
-        let inserted: Result<(i64,), sqlx::Error> = sqlx::query_as(
-            "INSERT INTO groups (name, period, target_kind, target_value, invite_code, created_by)
-             VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
-        )
-        .bind(&name)
-        .bind(body.period)
-        .bind(body.target_kind)
-        .bind(body.target_value)
-        .bind(&code)
-        .bind(user.id)
-        .fetch_one(&mut *tx)
-        .await;
-        match inserted {
-            Ok((id,)) => {
-                group_id = Some(id);
-                break;
-            }
-            Err(sqlx::Error::Database(e)) if e.is_unique_violation() => continue,
-            Err(e) => return Err(e.into()),
+        let rows = tx
+            .query(
+                "INSERT INTO groups (name, period, target_kind, target_value, invite_code, created_by)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT (invite_code) DO NOTHING
+                 RETURNING id",
+                params![
+                    name.as_str(),
+                    body.period.as_str(),
+                    body.target_kind.as_str(),
+                    body.target_value,
+                    code,
+                    user.id
+                ],
+            )
+            .await?;
+        if let Some(Col(id)) = db::first::<Col<i64>>(rows).await? {
+            group_id = Some(id);
+            break;
         }
     }
-    let group_id = group_id.ok_or_else(|| ApiError::Internal("não foi possível gerar um código".into()))?;
+    let group_id =
+        group_id.ok_or_else(|| ApiError::Internal("não foi possível gerar um código".into()))?;
 
-    sqlx::query("INSERT INTO group_members (group_id, user_id, display_name, joined_at_ms) VALUES (?, ?, ?, ?)")
-        .bind(group_id)
-        .bind(user.id)
-        .bind(&display_name)
-        .bind(now_ms())
-        .execute(&mut *tx)
-        .await?;
+    tx.execute(
+        "INSERT INTO group_members (group_id, user_id, display_name, joined_at_ms) VALUES (?1, ?2, ?3, ?4)",
+        params![group_id, user.id, display_name, now_ms()],
+    )
+    .await?;
     tx.commit().await?;
 
-    let group = find_group(&state.db, group_id, user.id).await?.ok_or(ApiError::NotFound)?;
+    let group = find_group(&conn, group_id, user.id)
+        .await?
+        .ok_or(ApiError::NotFound)?;
     Ok((StatusCode::CREATED, Json(group)))
 }
 
@@ -205,56 +290,76 @@ pub async fn join(
     let code = body.code.trim().to_uppercase();
     let display_name = clean_name(&body.display_name, "seu nome")?;
 
-    let mut tx = state.db.begin().await?;
-    let group: Option<(i64,)> = sqlx::query_as("SELECT id FROM groups WHERE invite_code = ?")
-        .bind(&code)
-        .fetch_optional(&mut *tx)
+    let conn = state.db.conn().await?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
         .await?;
-    let (group_id,) = group.ok_or_else(|| ApiError::BadRequest("código de convite não encontrado".into()))?;
+    let rows = tx
+        .query(
+            "SELECT id FROM groups WHERE invite_code = ?1",
+            params![code],
+        )
+        .await?;
+    let Col(group_id): Col<i64> = db::first(rows)
+        .await?
+        .ok_or_else(|| ApiError::BadRequest("código de convite não encontrado".into()))?;
 
-    let already: Option<(i64,)> =
-        sqlx::query_as("SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?")
-            .bind(group_id)
-            .bind(user.id)
-            .fetch_optional(&mut *tx)
-            .await?;
+    let rows = tx
+        .query(
+            "SELECT 1 FROM group_members WHERE group_id = ?1 AND user_id = ?2",
+            params![group_id, user.id],
+        )
+        .await?;
+    let already: Option<Col<i64>> = db::first(rows).await?;
 
     if already.is_some() {
-        sqlx::query("UPDATE group_members SET display_name = ? WHERE group_id = ? AND user_id = ?")
-            .bind(&display_name)
-            .bind(group_id)
-            .bind(user.id)
-            .execute(&mut *tx)
-            .await?;
+        tx.execute(
+            "UPDATE group_members SET display_name = ?1 WHERE group_id = ?2 AND user_id = ?3",
+            params![display_name, group_id, user.id],
+        )
+        .await?;
     } else {
-        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM group_members WHERE group_id = ?")
-            .bind(group_id)
-            .fetch_one(&mut *tx)
+        let rows = tx
+            .query(
+                "SELECT COUNT(*) FROM group_members WHERE group_id = ?1",
+                params![group_id],
+            )
             .await?;
+        let Col(count): Col<i64> = db::one(rows).await?;
         if count >= MAX_MEMBERS {
-            return Err(ApiError::Conflict(format!("essa meta já tem {MAX_MEMBERS} pessoas")));
+            return Err(ApiError::Conflict(format!(
+                "essa meta já tem {MAX_MEMBERS} pessoas"
+            )));
         }
-        sqlx::query("INSERT INTO group_members (group_id, user_id, display_name, joined_at_ms) VALUES (?, ?, ?, ?)")
-            .bind(group_id)
-            .bind(user.id)
-            .bind(&display_name)
-            .bind(now_ms())
-            .execute(&mut *tx)
-            .await?;
+        tx.execute(
+            "INSERT INTO group_members (group_id, user_id, display_name, joined_at_ms) VALUES (?1, ?2, ?3, ?4)",
+            params![group_id, user.id, display_name, now_ms()],
+        )
+        .await?;
     }
     tx.commit().await?;
 
-    let group = find_group(&state.db, group_id, user.id).await?.ok_or(ApiError::NotFound)?;
+    let group = find_group(&conn, group_id, user.id)
+        .await?
+        .ok_or(ApiError::NotFound)?;
     Ok(Json(group))
 }
 
 /// `GET /groups` — metas de que participo.
-pub async fn list(State(state): State<AppState>, user: AuthUser) -> Result<Json<Vec<GroupSummary>>, ApiError> {
-    let groups = sqlx::query_as(concat!(group_select!(), " WHERE me.user_id = ? ORDER BY g.id DESC"))
-        .bind(user.id)
-        .fetch_all(&state.db)
+pub async fn list(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> Result<Json<Vec<GroupSummary>>, ApiError> {
+    let rows = state
+        .db
+        .conn()
+        .await?
+        .query(
+            concat!(group_select!(), " WHERE me.user_id = ?1 ORDER BY g.id DESC"),
+            params![user.id],
+        )
         .await?;
-    Ok(Json(groups))
+    Ok(Json(db::all(rows).await?))
 }
 
 /// `GET /groups/{id}?date=AAAA-MM-DD` — progresso do período que contém `date`.
@@ -264,11 +369,15 @@ pub async fn progress(
     Path(group_id): Path<i64>,
     Query(query): Query<ProgressQuery>,
 ) -> Result<Json<GroupProgress>, ApiError> {
-    let group = find_group(&state.db, group_id, user.id).await?.ok_or(ApiError::NotFound)?;
-    let (period_start, period_end) = period_bounds(&state.db, group.period, &query.date).await?;
+    let conn = state.db.conn().await?;
+    let group = find_group(&conn, group_id, user.id)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    let (period_start, period_end) = period_bounds(&conn, group.period, &query.date).await?;
 
-    let members: Vec<MemberProgress> = sqlx::query_as(
-        "SELECT m.user_id, m.display_name,
+    let rows = conn
+        .query(
+            "SELECT m.user_id, m.display_name,
                 COALESCE(SUM(r.distance_m), 0.0) AS distance_m,
                 COUNT(r.id) AS run_count,
                 m.user_id = ?1 AS is_me
@@ -279,28 +388,28 @@ pub async fn progress(
          WHERE m.group_id = ?4
          GROUP BY m.user_id
          ORDER BY m.joined_at_ms",
-    )
-    .bind(user.id)
-    .bind(&period_start)
-    .bind(&period_end)
-    .bind(group_id)
-    .fetch_all(&state.db)
-    .await?;
+            params![
+                user.id,
+                period_start.as_str(),
+                period_end.as_str(),
+                group_id
+            ],
+        )
+        .await?;
+    let members: Vec<MemberProgress> = db::all(rows).await?;
 
-    let feed: Vec<FeedItem> = sqlx::query_as(
+    let rows = conn
+        .query(
         "SELECT m.display_name, m.user_id = ?1 AS is_me, r.local_date, r.started_at_ms, r.distance_m, r.duration_ms
          FROM runs r
          JOIN group_members m ON m.user_id = r.user_id AND m.group_id = ?4
          WHERE r.local_date BETWEEN ?2 AND ?3 AND r.started_at_ms >= m.joined_at_ms
          ORDER BY r.started_at_ms DESC
          LIMIT 20",
-    )
-    .bind(user.id)
-    .bind(&period_start)
-    .bind(&period_end)
-    .bind(group_id)
-    .fetch_all(&state.db)
-    .await?;
+            params![user.id, period_start.as_str(), period_end.as_str(), group_id],
+        )
+        .await?;
+    let feed: Vec<FeedItem> = db::all(rows).await?;
 
     let total = match group.target_kind {
         TargetKind::Distance => members.iter().map(|m| m.distance_m).sum(),
@@ -308,7 +417,15 @@ pub async fn progress(
     };
     let completed = total >= group.target_value;
 
-    Ok(Json(GroupProgress { group, period_start, period_end, total, completed, members, feed }))
+    Ok(Json(GroupProgress {
+        group,
+        period_start,
+        period_end,
+        total,
+        completed,
+        members,
+        feed,
+    }))
 }
 
 /// `DELETE /groups/{id}/membership` — sai da meta. Se ninguém sobrar, a meta é apagada.
@@ -317,20 +434,24 @@ pub async fn leave(
     user: AuthUser,
     Path(group_id): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
-    let mut tx = state.db.begin().await?;
-    let removed = sqlx::query("DELETE FROM group_members WHERE group_id = ? AND user_id = ?")
-        .bind(group_id)
-        .bind(user.id)
-        .execute(&mut *tx)
+    let conn = state.db.conn().await?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
         .await?;
-    if removed.rows_affected() == 0 {
+    let removed = tx
+        .execute(
+            "DELETE FROM group_members WHERE group_id = ?1 AND user_id = ?2",
+            params![group_id, user.id],
+        )
+        .await?;
+    if removed == 0 {
         return Err(ApiError::NotFound);
     }
-    sqlx::query("DELETE FROM groups WHERE id = ? AND NOT EXISTS (SELECT 1 FROM group_members WHERE group_id = ?)")
-        .bind(group_id)
-        .bind(group_id)
-        .execute(&mut *tx)
-        .await?;
+    tx.execute(
+        "DELETE FROM groups WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM group_members WHERE group_id = ?1)",
+        params![group_id],
+    )
+    .await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -345,26 +466,32 @@ pub async fn upload_runs(
     Json(body): Json<RunsUpload>,
 ) -> Result<Json<RunsUploaded>, ApiError> {
     if body.runs.len() > MAX_RUNS_PER_UPLOAD {
-        return Err(ApiError::BadRequest(format!("envie no máximo {MAX_RUNS_PER_UPLOAD} corridas por vez")));
+        return Err(ApiError::BadRequest(format!(
+            "envie no máximo {MAX_RUNS_PER_UPLOAD} corridas por vez"
+        )));
     }
     for run in &body.runs {
-        validate_run(&state.db, run).await?;
+        validate_run(run)?;
     }
 
-    let mut tx = state.db.begin().await?;
+    let conn = state.db.conn().await?;
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .await?;
     let mut accepted = Vec::with_capacity(body.runs.len());
     for run in &body.runs {
-        sqlx::query(
+        tx.execute(
             "INSERT INTO runs (user_id, started_at_ms, local_date, distance_m, duration_ms)
-             VALUES (?, ?, ?, ?, ?)
+             VALUES (?1, ?2, ?3, ?4, ?5)
              ON CONFLICT (user_id, started_at_ms) DO NOTHING",
+            params![
+                user.id,
+                run.started_at_ms,
+                run.local_date.as_str(),
+                run.distance_m,
+                run.duration_ms
+            ],
         )
-        .bind(user.id)
-        .bind(run.started_at_ms)
-        .bind(&run.local_date)
-        .bind(run.distance_m)
-        .bind(run.duration_ms)
-        .execute(&mut *tx)
         .await?;
         accepted.push(run.started_at_ms);
     }
@@ -378,19 +505,28 @@ pub async fn delete_run(
     user: AuthUser,
     Path(started_at_ms): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
-    sqlx::query("DELETE FROM runs WHERE user_id = ? AND started_at_ms = ?")
-        .bind(user.id)
-        .bind(started_at_ms)
-        .execute(&state.db)
+    state
+        .db
+        .conn()
+        .await?
+        .execute(
+            "DELETE FROM runs WHERE user_id = ?1 AND started_at_ms = ?2",
+            params![user.id, started_at_ms],
+        )
         .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
 /// `DELETE /runs` — o histórico inteiro foi apagado no aparelho.
-pub async fn delete_all_runs(State(state): State<AppState>, user: AuthUser) -> Result<StatusCode, ApiError> {
-    sqlx::query("DELETE FROM runs WHERE user_id = ?")
-        .bind(user.id)
-        .execute(&state.db)
+pub async fn delete_all_runs(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> Result<StatusCode, ApiError> {
+    state
+        .db
+        .conn()
+        .await?
+        .execute("DELETE FROM runs WHERE user_id = ?1", params![user.id])
         .await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -398,40 +534,81 @@ pub async fn delete_all_runs(State(state): State<AppState>, user: AuthUser) -> R
 // ---------- utilitários ----------
 
 /// O grupo, se `user_id` for membro (para quem não é, ele "não existe").
-async fn find_group(db: &SqlitePool, group_id: i64, user_id: i64) -> Result<Option<GroupSummary>, ApiError> {
-    Ok(sqlx::query_as(concat!(group_select!(), " WHERE g.id = ? AND me.user_id = ?"))
-        .bind(group_id)
-        .bind(user_id)
-        .fetch_optional(db)
-        .await?)
+async fn find_group(
+    conn: &Connection,
+    group_id: i64,
+    user_id: i64,
+) -> Result<Option<GroupSummary>, ApiError> {
+    let rows = conn
+        .query(
+            concat!(group_select!(), " WHERE g.id = ?1 AND me.user_id = ?2"),
+            params![group_id, user_id],
+        )
+        .await?;
+    db::first(rows).await
 }
 
 /// Primeiro e último dia do período que contém `date`. Semana de domingo a sábado.
-async fn period_bounds(db: &SqlitePool, period: Period, date: &str) -> Result<(String, String), ApiError> {
-    validate_date(db, date).await?;
+async fn period_bounds(
+    conn: &Connection,
+    period: Period,
+    date: &str,
+) -> Result<(String, String), ApiError> {
+    validate_date(date)?;
     let sql = match period {
         Period::Week => {
             "SELECT date(?1, '-' || strftime('%w', ?1) || ' days'),
                     date(?1, '-' || strftime('%w', ?1) || ' days', '+6 days')"
         }
-        Period::Month => "SELECT date(?1, 'start of month'), date(?1, 'start of month', '+1 month', '-1 day')",
+        Period::Month => {
+            "SELECT date(?1, 'start of month'), date(?1, 'start of month', '+1 month', '-1 day')"
+        }
     };
-    Ok(sqlx::query_as(sql).bind(date).fetch_one(db).await?)
+    let rows = conn.query(sql, params![date]).await?;
+    db::one(rows).await
 }
 
-/// Aceita só datas reais no formato AAAA-MM-DD (o próprio SQLite confere).
-async fn validate_date(db: &SqlitePool, date: &str) -> Result<(), ApiError> {
-    let (normalized,): (Option<String>,) = sqlx::query_as("SELECT date(?)").bind(date).fetch_one(db).await?;
-    if date.len() == 10 && normalized.as_deref() == Some(date) {
+/// Aceita só datas reais no formato AAAA-MM-DD (de 2000 a 2999).
+/// Conferido aqui, sem ir ao banco: com o Turso cada consulta é uma ida à rede.
+fn validate_date(date: &str) -> Result<(), ApiError> {
+    if is_valid_date(date) {
         Ok(())
     } else {
-        Err(ApiError::BadRequest("data inválida (use AAAA-MM-DD)".into()))
+        Err(ApiError::BadRequest(
+            "data inválida (use AAAA-MM-DD)".into(),
+        ))
     }
 }
 
+fn is_valid_date(date: &str) -> bool {
+    let b = date.as_bytes();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return false;
+    }
+    let num = |s: &str| {
+        s.bytes()
+            .all(|c| c.is_ascii_digit())
+            .then(|| s.parse::<u32>().ok())
+            .flatten()
+    };
+    let (Some(year), Some(month), Some(day)) =
+        (num(&date[0..4]), num(&date[5..7]), num(&date[8..10]))
+    else {
+        return false;
+    };
+    let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    (2000..=2999).contains(&year) && (1..=days_in_month).contains(&day)
+}
 
-async fn validate_run(db: &SqlitePool, run: &RunUpload) -> Result<(), ApiError> {
-    validate_date(db, &run.local_date).await?;
+fn validate_run(run: &RunUpload) -> Result<(), ApiError> {
+    validate_date(&run.local_date)?;
     let plausible = run.distance_m.is_finite()
         && (0.0..=500_000.0).contains(&run.distance_m)
         && (0..=48 * 3_600_000).contains(&run.duration_ms)

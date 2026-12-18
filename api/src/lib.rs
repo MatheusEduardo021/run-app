@@ -9,16 +9,15 @@ pub mod social;
 use std::sync::Arc;
 
 use axum::{
-    routing::{delete, get, post},
     Router,
+    routing::{delete, get, post},
 };
-use sqlx::SqlitePool;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 /// Estado compartilhado entre as rotas.
 #[derive(Clone)]
 pub struct AppState {
-    pub db: SqlitePool,
+    pub db: db::Db,
     pub jwt: Arc<auth::JwtKeys>,
     pub social: Arc<social::SocialAuth>,
 }
@@ -35,7 +34,10 @@ pub fn router(state: AppState) -> Router {
         .route("/groups/join", post(groups::join))
         .route("/groups/{id}", get(groups::progress))
         .route("/groups/{id}/membership", delete(groups::leave))
-        .route("/runs", post(groups::upload_runs).delete(groups::delete_all_runs))
+        .route(
+            "/runs",
+            post(groups::upload_runs).delete(groups::delete_all_runs),
+        )
         .route("/runs/{started_at_ms}", delete(groups::delete_run))
         .layer(CorsLayer::permissive())
         .layer(TraceLayer::new_for_http())

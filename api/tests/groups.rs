@@ -1,43 +1,57 @@
 use std::sync::Arc;
 
 use axum::{
+    Router,
     body::Body,
     http::{Request, StatusCode},
-    Router,
 };
 use http_body_util::BodyExt;
 use pace_api::{
+    AppState,
     auth::JwtKeys,
     db, router,
     social::{Provider, SocialAuth},
-    AppState,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tower::ServiceExt;
 
 async fn app() -> Router {
-    let pool = db::connect("sqlite::memory:").await.unwrap();
+    let db = db::Db::open_local(":memory:").await.unwrap();
     router(AppState {
-        db: pool,
+        db,
         jwt: Arc::new(JwtKeys::new(b"segredo-de-teste-com-mais-de-32-bytes!!")),
-        social: Arc::new(SocialAuth::new(Provider::google(vec![]), Provider::apple(vec![]))),
+        social: Arc::new(SocialAuth::new(
+            Provider::google(vec![]),
+            Provider::apple(vec![]),
+        )),
     })
 }
 
-async fn call(app: &Router, method: &str, uri: &str, body: Option<Value>, token: &str) -> (StatusCode, Value) {
+async fn call(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    body: Option<Value>,
+    token: &str,
+) -> (StatusCode, Value) {
     let req = Request::builder()
         .method(method)
         .uri(uri)
         .header("authorization", format!("Bearer {token}"));
     let req = match body {
-        Some(b) => req.header("content-type", "application/json").body(Body::from(b.to_string())),
+        Some(b) => req
+            .header("content-type", "application/json")
+            .body(Body::from(b.to_string())),
         None => req.body(Body::empty()),
     }
     .unwrap();
     let res = app.clone().oneshot(req).await.unwrap();
     let status = res.status();
     let bytes = res.into_body().collect().await.unwrap().to_bytes();
-    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
 }
 
 /// Cria uma conta e devolve o token.
@@ -49,7 +63,10 @@ async fn user(app: &Router, email: &str) -> String {
 }
 
 fn now_ms() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64
 }
 
 fn run(started_at_ms: i64, local_date: &str, km: f64) -> Value {
@@ -73,18 +90,46 @@ async fn together_goal_sums_both_members_in_the_week() {
     let code = group["invite_code"].as_str().unwrap();
     assert_eq!(code.len(), 6);
 
-    let (s, joined) = call(&app, "POST", "/groups/join", Some(json!({ "code": code.to_lowercase(), "display_name": "Beto" })), &beto).await;
+    let (s, joined) = call(
+        &app,
+        "POST",
+        "/groups/join",
+        Some(json!({ "code": code.to_lowercase(), "display_name": "Beto" })),
+        &beto,
+    )
+    .await;
     assert_eq!(s, StatusCode::OK, "{joined}");
     assert_eq!(joined["member_count"], 2);
 
     let t = now_ms() + 1_000;
     // Ana: 8 km nesta semana + 5 km na semana anterior (não conta).
-    call(&app, "POST", "/runs", Some(json!({ "runs": [run(t, "2026-12-14", 8.0), run(t + 1, "2026-12-12", 5.0)] })), &ana).await;
+    call(
+        &app,
+        "POST",
+        "/runs",
+        Some(json!({ "runs": [run(t, "2026-12-14", 8.0), run(t + 1, "2026-12-12", 5.0)] })),
+        &ana,
+    )
+    .await;
     // Beto: 7 km agora + uma corrida de ANTES de entrar no grupo (não conta).
-    call(&app, "POST", "/runs", Some(json!({ "runs": [run(t + 2, "2026-12-18", 7.0), run(1_000, "2026-12-15", 50.0)] })), &beto).await;
+    call(
+        &app,
+        "POST",
+        "/runs",
+        Some(json!({ "runs": [run(t + 2, "2026-12-18", 7.0), run(1_000, "2026-12-15", 50.0)] })),
+        &beto,
+    )
+    .await;
 
     let id = group["id"].as_i64().unwrap();
-    let (s, progress) = call(&app, "GET", &format!("/groups/{id}?date=2026-12-18"), None, &beto).await;
+    let (s, progress) = call(
+        &app,
+        "GET",
+        &format!("/groups/{id}?date=2026-12-18"),
+        None,
+        &beto,
+    )
+    .await;
     assert_eq!(s, StatusCode::OK, "{progress}");
     assert_eq!(progress["period_start"], "2026-12-13"); // domingo
     assert_eq!(progress["period_end"], "2026-12-19"); // sábado
@@ -104,8 +149,22 @@ async fn together_goal_sums_both_members_in_the_week() {
     assert_eq!(feed[0]["display_name"], "Beto"); // mais recente primeiro
 
     // Mais 6 km da Ana: 21 km, meta batida.
-    call(&app, "POST", "/runs", Some(json!({ "runs": [run(t + 3, "2026-12-19", 6.0)] })), &ana).await;
-    let (_, progress) = call(&app, "GET", &format!("/groups/{id}?date=2026-12-19"), None, &ana).await;
+    call(
+        &app,
+        "POST",
+        "/runs",
+        Some(json!({ "runs": [run(t + 3, "2026-12-19", 6.0)] })),
+        &ana,
+    )
+    .await;
+    let (_, progress) = call(
+        &app,
+        "GET",
+        &format!("/groups/{id}?date=2026-12-19"),
+        None,
+        &ana,
+    )
+    .await;
     assert_eq!(progress["total"], 21_000.0);
     assert_eq!(progress["completed"], true);
 }
@@ -119,7 +178,14 @@ async fn monthly_goal_by_number_of_runs() {
     let t = now_ms() + 1_000;
     call(&app, "POST", "/runs", Some(json!({ "runs": [run(t, "2026-12-01", 2.0), run(t + 1, "2026-12-31", 3.0), run(t + 2, "2027-01-01", 3.0)] })), &ana).await;
 
-    let (_, progress) = call(&app, "GET", &format!("/groups/{id}?date=2026-12-18"), None, &ana).await;
+    let (_, progress) = call(
+        &app,
+        "GET",
+        &format!("/groups/{id}?date=2026-12-18"),
+        None,
+        &ana,
+    )
+    .await;
     assert_eq!(progress["period_start"], "2026-12-01");
     assert_eq!(progress["period_end"], "2026-12-31");
     assert_eq!(progress["total"], 2.0);
@@ -135,16 +201,37 @@ async fn runs_upload_is_idempotent_and_deletable() {
     let t = now_ms() + 1_000;
 
     for _ in 0..2 {
-        let (s, res) = call(&app, "POST", "/runs", Some(json!({ "runs": [run(t, "2026-12-18", 4.0)] })), &ana).await;
+        let (s, res) = call(
+            &app,
+            "POST",
+            "/runs",
+            Some(json!({ "runs": [run(t, "2026-12-18", 4.0)] })),
+            &ana,
+        )
+        .await;
         assert_eq!(s, StatusCode::OK);
         assert_eq!(res["accepted"], json!([t]));
     }
-    let (_, progress) = call(&app, "GET", &format!("/groups/{id}?date=2026-12-18"), None, &ana).await;
+    let (_, progress) = call(
+        &app,
+        "GET",
+        &format!("/groups/{id}?date=2026-12-18"),
+        None,
+        &ana,
+    )
+    .await;
     assert_eq!(progress["total"], 4_000.0);
 
     let (s, _) = call(&app, "DELETE", &format!("/runs/{t}"), None, &ana).await;
     assert_eq!(s, StatusCode::NO_CONTENT);
-    let (_, progress) = call(&app, "GET", &format!("/groups/{id}?date=2026-12-18"), None, &ana).await;
+    let (_, progress) = call(
+        &app,
+        "GET",
+        &format!("/groups/{id}?date=2026-12-18"),
+        None,
+        &ana,
+    )
+    .await;
     assert_eq!(progress["total"], 0.0);
 }
 
@@ -158,22 +245,57 @@ async fn group_limits_and_privacy() {
 
     // Quem não é membro não vê o grupo.
     let stranger = user(&app, "estranho@ex.com").await;
-    let (s, _) = call(&app, "GET", &format!("/groups/{id}?date=2026-12-18"), None, &stranger).await;
+    let (s, _) = call(
+        &app,
+        "GET",
+        &format!("/groups/{id}?date=2026-12-18"),
+        None,
+        &stranger,
+    )
+    .await;
     assert_eq!(s, StatusCode::NOT_FOUND);
 
     // Entrar de novo não duplica.
-    let (_, again) = call(&app, "POST", "/groups/join", Some(json!({ "code": code, "display_name": "Dono 2" })), &owner).await;
+    let (_, again) = call(
+        &app,
+        "POST",
+        "/groups/join",
+        Some(json!({ "code": code, "display_name": "Dono 2" })),
+        &owner,
+    )
+    .await;
     assert_eq!(again["member_count"], 1);
 
     for i in 0..4 {
         let t = user(&app, &format!("m{i}@ex.com")).await;
-        let (s, _) = call(&app, "POST", "/groups/join", Some(json!({ "code": code, "display_name": format!("M{i}") })), &t).await;
+        let (s, _) = call(
+            &app,
+            "POST",
+            "/groups/join",
+            Some(json!({ "code": code, "display_name": format!("M{i}") })),
+            &t,
+        )
+        .await;
         assert_eq!(s, StatusCode::OK);
     }
-    let (s, body) = call(&app, "POST", "/groups/join", Some(json!({ "code": code, "display_name": "Sexto" })), &stranger).await;
+    let (s, body) = call(
+        &app,
+        "POST",
+        "/groups/join",
+        Some(json!({ "code": code, "display_name": "Sexto" })),
+        &stranger,
+    )
+    .await;
     assert_eq!(s, StatusCode::CONFLICT, "{body}");
 
-    let (s, _) = call(&app, "POST", "/groups/join", Some(json!({ "code": "ZZZZZZ", "display_name": "X" })), &stranger).await;
+    let (s, _) = call(
+        &app,
+        "POST",
+        "/groups/join",
+        Some(json!({ "code": "ZZZZZZ", "display_name": "X" })),
+        &stranger,
+    )
+    .await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
 }
 
@@ -187,13 +309,27 @@ async fn leaving_last_member_deletes_group() {
     let (_, list) = call(&app, "GET", "/groups", None, &ana).await;
     assert_eq!(list.as_array().unwrap().len(), 1);
 
-    let (s, _) = call(&app, "DELETE", &format!("/groups/{id}/membership"), None, &ana).await;
+    let (s, _) = call(
+        &app,
+        "DELETE",
+        &format!("/groups/{id}/membership"),
+        None,
+        &ana,
+    )
+    .await;
     assert_eq!(s, StatusCode::NO_CONTENT);
     let (_, list) = call(&app, "GET", "/groups", None, &ana).await;
     assert!(list.as_array().unwrap().is_empty());
 
     let beto = user(&app, "beto@ex.com").await;
-    let (s, _) = call(&app, "POST", "/groups/join", Some(json!({ "code": group["invite_code"], "display_name": "Beto" })), &beto).await;
+    let (s, _) = call(
+        &app,
+        "POST",
+        "/groups/join",
+        Some(json!({ "code": group["invite_code"], "display_name": "Beto" })),
+        &beto,
+    )
+    .await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
 }
 
@@ -205,10 +341,24 @@ async fn validation_errors() {
     let (s, _) = call(&app, "POST", "/groups", Some(bad_target), &ana).await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
 
-    let (s, _) = call(&app, "POST", "/runs", Some(json!({ "runs": [run(now_ms(), "2026-02-30", 5.0)] })), &ana).await;
+    let (s, _) = call(
+        &app,
+        "POST",
+        "/runs",
+        Some(json!({ "runs": [run(now_ms(), "2026-02-30", 5.0)] })),
+        &ana,
+    )
+    .await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
 
     let group = create_group(&app, &ana, "week", "distance", 10_000.0).await;
-    let (s, _) = call(&app, "GET", &format!("/groups/{}?date=18/12/2026", group["id"]), None, &ana).await;
+    let (s, _) = call(
+        &app,
+        "GET",
+        &format!("/groups/{}?date=18/12/2026", group["id"]),
+        None,
+        &ana,
+    )
+    .await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
 }
