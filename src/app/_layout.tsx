@@ -1,20 +1,69 @@
 import { Stack } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { DATABASE_NAME } from '@/constants/app';
+import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
+import { migrateDatabase } from '@/services/database/migrations';
+import { colors } from '@/theme';
 
 /**
- * Layout raiz do aplicativo.
+ * Layout raiz: a "casca" de todo o app.
  *
- * No Expo Router, o arquivo `_layout.tsx` "envolve" todas as telas da pasta.
- * Aqui definimos uma navegação em pilha (Stack): cada nova tela abre por cima
- * da anterior, como no app Ajustes do iPhone.
- *
- * Na Etapa 2 este layout vai ganhar a barra de abas inferior e o tema visual.
+ * 1. <SQLiteProvider> abre o banco e roda as migrações ANTES de mostrar as telas.
+ * 2. <ProfileProvider> carrega o perfil e o disponibiliza para todas as telas.
+ * 3. <RootNavigator> decide o que pode ser acessado: sem perfil, só o onboarding;
+ *    com perfil, o resto do app (o Expo Router redireciona sozinho).
  */
 export default function RootLayout() {
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
-    </>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase} useSuspense={false}>
+      <ProfileProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </ProfileProvider>
+    </SQLiteProvider>
   );
 }
+
+function RootNavigator() {
+  const { profile, isLoading } = useProfile();
+
+  if (isLoading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  const hasProfile = profile !== null;
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Protected guard={!hasProfile}>
+        <Stack.Screen name="onboarding/index" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasProfile}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="activity/prepare" options={{ presentation: 'fullScreenModal' }} />
+        {/* Durante a corrida, o gesto de "voltar" fica desligado para evitar saídas acidentais. */}
+        <Stack.Screen name="activity/running" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen name="activity/summary" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="history/[id]" />
+        <Stack.Screen name="profile/edit" options={{ presentation: 'modal' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+});
