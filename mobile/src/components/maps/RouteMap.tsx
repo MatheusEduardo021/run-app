@@ -5,7 +5,7 @@ import MapView, { Polyline } from 'react-native-maps';
 import { colors } from '@/theme';
 import type { TrackPoint } from '@/types/activity';
 import { regionForCoordinates } from '@/utils/geo';
-import { splitIntoSegments, toCoordinates } from '@/utils/route';
+import { splitRouteByRepeats, toCoordinates } from '@/utils/route';
 import { RouteMarker } from './RouteMarker';
 
 type RouteMapProps = {
@@ -26,7 +26,7 @@ type RouteMapProps = {
 export function RouteMap({ points, style, interactive = false, edgePadding = 48, onReady }: RouteMapProps) {
   const mapRef = useRef<MapView>(null);
   const coordinates = useMemo(() => toCoordinates(points), [points]);
-  const segments = useMemo(() => splitIntoSegments(points), [points]);
+  const lines = useMemo(() => splitRouteByRepeats(points), [points]);
   const initialRegion = useMemo(() => regionForCoordinates(coordinates) ?? undefined, [coordinates]);
 
   const start = coordinates[0];
@@ -57,12 +57,12 @@ export function RouteMap({ points, style, interactive = false, edgePadding = 48,
         showsCompass={false}
         showsPointsOfInterests={false}
       >
-        {segments.map((segment, index) =>
-          segment.length >= 2 ? (
+        {lines.map((line, index) =>
+          line.coordinates.length >= 2 ? (
             <Polyline
               key={`segment-${index}`}
-              coordinates={segment}
-              strokeColor={colors.routeLine}
+              coordinates={line.coordinates}
+              strokeColor={line.repeated ? colors.routeRepeat : colors.routeLine}
               strokeWidth={5}
               lineCap="round"
               lineJoin="round"

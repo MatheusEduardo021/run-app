@@ -4,7 +4,7 @@ import MapView, { Polyline } from 'react-native-maps';
 
 import { colors } from '@/theme';
 import type { TrackPoint } from '@/types/activity';
-import { splitIntoSegments } from '@/utils/route';
+import { splitRouteByRepeats } from '@/utils/route';
 import { RouteMarker } from './RouteMarker';
 
 type LiveRouteMapProps = {
@@ -21,7 +21,7 @@ const FOLLOW_DELTA = 0.004;
  */
 export function LiveRouteMap({ points, style }: LiveRouteMapProps) {
   const mapRef = useRef<MapView>(null);
-  const segments = useMemo(() => splitIntoSegments(points), [points]);
+  const lines = useMemo(() => splitRouteByRepeats(points), [points]);
   const lastPoint = points[points.length - 1];
   const firstPoint = points[0];
 
@@ -51,12 +51,12 @@ export function LiveRouteMap({ points, style }: LiveRouteMapProps) {
         showsPointsOfInterests={false}
         pitchEnabled={false}
       >
-        {segments.map((segment, index) =>
-          segment.length >= 2 ? (
+        {lines.map((line, index) =>
+          line.coordinates.length >= 2 ? (
             <Polyline
               key={`live-${index}`}
-              coordinates={segment}
-              strokeColor={colors.routeLine}
+              coordinates={line.coordinates}
+              strokeColor={line.repeated ? colors.routeRepeat : colors.routeLine}
               strokeWidth={5}
               lineCap="round"
               lineJoin="round"

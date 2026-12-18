@@ -5,7 +5,7 @@ import Svg, { Circle, Polyline } from 'react-native-svg';
 import { AppIcon, AppText } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 import type { TrackPoint } from '@/types/activity';
-import { splitIntoSegments, toCoordinates } from '@/utils/route';
+import { splitRouteByRepeats, toCoordinates } from '@/utils/route';
 
 type WebRoutePreviewProps = {
   points: TrackPoint[];
@@ -42,7 +42,7 @@ export function WebRoutePreview({ points, style }: WebRoutePreviewProps) {
     y: (size.height + drawable) / 2 - ((latitude - minLat) / span) * drawable,
   });
 
-  const segments = splitIntoSegments(points);
+  const lines = splitRouteByRepeats(points);
   const start = coordinates[0] ? project(coordinates[0].latitude, coordinates[0].longitude) : null;
   const lastCoordinate = coordinates[coordinates.length - 1];
   const end = lastCoordinate && coordinates.length >= 2 ? project(lastCoordinate.latitude, lastCoordinate.longitude) : null;
@@ -51,15 +51,15 @@ export function WebRoutePreview({ points, style }: WebRoutePreviewProps) {
     <View style={[styles.container, style]} onLayout={handleLayout}>
       {size.width > 0 && coordinates.length > 0 ? (
         <Svg width={size.width} height={size.height}>
-          {segments.map((segment, index) => (
+          {lines.map((line, index) => (
             <Polyline
               key={index}
-              points={segment.map((c) => {
+              points={line.coordinates.map((c) => {
                 const p = project(c.latitude, c.longitude);
                 return `${p.x},${p.y}`;
               }).join(' ')}
               fill="none"
-              stroke={colors.routeLine}
+              stroke={line.repeated ? colors.routeRepeat : colors.routeLine}
               strokeWidth={5}
               strokeLinecap="round"
               strokeLinejoin="round"

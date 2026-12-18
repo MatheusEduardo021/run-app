@@ -62,6 +62,8 @@ export const colors = {
 
   /** Percurso no mapa em verde, início verde-floresta e chegada vermelha. */
   routeLine: '#2EDB4A',
+  /** Trecho em que você passa de novo por onde já correu (a volta). */
+  routeRepeat: '#4FC3F7',
   routeStart: '#0B3B1E',
   routeEnd: '#E5574D',
 } as const;
