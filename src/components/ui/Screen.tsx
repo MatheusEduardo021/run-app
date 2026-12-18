@@ -1,0 +1,51 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+
+import { colors, spacing } from '@/theme';
+
+type ScreenProps = {
+  children: ReactNode;
+  /** Telas com listas longas usam scroll; telas como a de corrida, não. */
+  scrollable?: boolean;
+  edges?: Edge[];
+  contentStyle?: StyleProp<ViewStyle>;
+};
+
+/**
+ * "Moldura" padrão de todas as telas: cor de fundo, área segura
+ * (respeita o notch e a barra inferior do iPhone) e espaçamento lateral.
+ */
+export function Screen({ children, scrollable = true, edges = ['top'], contentStyle }: ScreenProps) {
+  return (
+    <SafeAreaView style={styles.safeArea} edges={edges}>
+      {scrollable ? (
+        <ScrollView
+          contentContainerStyle={[styles.content, contentStyle]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xxxl,
+    gap: spacing.xl,
+  },
+  fill: {
+    flex: 1,
+  },
+});
