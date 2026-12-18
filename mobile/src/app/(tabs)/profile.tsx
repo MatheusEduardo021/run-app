@@ -7,6 +7,7 @@ import { MetricCard } from '@/components/cards/MetricCard';
 import { AppIcon, AppText, Avatar, Button, Card, Screen, ScreenHeader, type IconName } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/profile/ProfileProvider';
+import { requestRunSync } from '@/features/team/runSync';
 import { useFocusedQuery } from '@/hooks/useFocusedQuery';
 import { deleteAllActivities, getLifetimeTotals } from '@/services/database/activityRepository';
 import { colors, spacing } from '@/theme';
@@ -32,6 +33,7 @@ export default function ProfileScreen() {
           onPress: async () => {
             try {
               await deleteAllActivities(db);
+              requestRunSync();
               await reload();
               Alert.alert('Histórico apagado', 'Todas as corridas foram removidas.');
             } catch (error) {
@@ -87,7 +89,10 @@ export default function ProfileScreen() {
 
       <Card style={styles.section}>
         <AppText variant="subheading">Privacidade</AppText>
-        <PrivacyItem icon="iphone" text="Suas corridas ficam neste iPhone. A conta serve só para entrar no app." />
+        <PrivacyItem
+          icon="iphone"
+          text="Suas corridas ficam neste iPhone. Nas metas em grupo, só o resumo (data, distância e tempo) é compartilhado com o grupo."
+        />
         <PrivacyItem icon="location" text="A localização só é usada durante uma corrida iniciada por você, com o app aberto." />
         <PrivacyItem icon="offline" text="Nenhuma coordenada é enviada para servidores externos." />
         <Button

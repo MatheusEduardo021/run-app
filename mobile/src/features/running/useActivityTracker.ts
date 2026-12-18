@@ -1,6 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
+import { requestRunSync } from '@/features/team/runSync';
 import { insertActivity } from '@/services/database/activityRepository';
 import { watchLocation, type LocationReading, type StopWatching } from '@/services/location/locationService';
 import type { ActivityMetrics } from '@/types/activity';
@@ -116,6 +117,8 @@ export function useActivityTracker(weightKg: number | null): ActivityTracker {
 
     stopWatchingRef.current?.();
     stopWatchingRef.current = null;
+    // Envia o resumo para as metas em grupo (se houver); sem internet, vai depois.
+    requestRunSync();
     return { kind: 'saved', activityId };
   }, [db, weightKg]);
 

@@ -5,6 +5,7 @@ import { AchievementTile } from '@/features/challenges/components/AchievementTil
 import { LevelCard } from '@/features/challenges/components/LevelCard';
 import { MissionRow } from '@/features/challenges/components/MissionRow';
 import { useChallenges } from '@/features/challenges/useChallenges';
+import { TeamGoalsSection } from '@/features/team/components/TeamGoalsSection';
 import { useToday } from '@/hooks/useToday';
 import { colors, spacing } from '@/theme';
 
@@ -30,6 +31,8 @@ export default function ChallengesScreen() {
   return (
     <Screen>
       <ScreenHeader title="Desafios" large />
+
+      <TeamGoalsSection />
 
       {error ? (
         <EmptyState icon="alert" title="Erro ao carregar" message="Não foi possível calcular seus pontos." />

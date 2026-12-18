@@ -150,13 +150,51 @@ export async function getLifetimeTotals(db: SQLiteDatabase): Promise<LifetimeTot
   };
 }
 
+// Corridas já enviadas à API (metas em grupo) entram na fila de exclusão,
+// para sumirem também do progresso dos amigos na próxima sincronização.
+const QUEUE_SYNCED_DELETION =
+  'INSERT OR IGNORE INTO pending_run_deletions (started_at) SELECT started_at FROM activities WHERE synced_at IS NOT NULL';
+
 export async function deleteActivity(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.runAsync('DELETE FROM activities WHERE id = ?', id);
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    await txn.runAsync(`${QUEUE_SYNCED_DELETION} AND id = ?`, id);
+    await txn.runAsync('DELETE FROM activities WHERE id = ?', id);
+  });
 }
 
 /** Apaga TODAS as corridas e pontos (o perfil é mantido). */
 export async function deleteAllActivities(db: SQLiteDatabase): Promise<void> {
   await db.withExclusiveTransactionAsync(async (txn) => {
-    await txn.execAsync('DELETE FROM activity_points; DELETE FROM activities;');
+    await txn.execAsync(`${QUEUE_SYNCED_DELETION}; DELETE FROM activity_points; DELETE FROM activities;`);
   });
+}
+
+// ---------- sincronização com a API (metas em grupo) ----------
+
+/** Corridas ainda não enviadas, iniciadas a partir de `since` (ms). */
+export async function listUnsyncedActivities(db: SQLiteDatabase, since: number): Promise<ActivitySummary[]> {
+  const rows = await db.getAllAsync<ActivityRow>(
+    `SELECT ${ACTIVITY_COLUMNS} FROM activities WHERE synced_at IS NULL AND started_at >= ? ORDER BY started_at LIMIT 200`,
+    since,
+  );
+  return rows.map(toSummary);
+}
+
+export async function markActivitiesSynced(db: SQLiteDatabase, startedAts: number[]): Promise<void> {
+  if (startedAts.length === 0) return;
+  const now = Date.now();
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    for (const startedAt of startedAts) {
+      await txn.runAsync('UPDATE activities SET synced_at = ? WHERE started_at = ?', now, startedAt);
+    }
+  });
+}
+
+export async function listPendingRunDeletions(db: SQLiteDatabase): Promise<number[]> {
+  const rows = await db.getAllAsync<{ started_at: number }>('SELECT started_at FROM pending_run_deletions');
+  return rows.map((row) => row.started_at);
+}
+
+export async function clearPendingRunDeletion(db: SQLiteDatabase, startedAt: number): Promise<void> {
+  await db.runAsync('DELETE FROM pending_run_deletions WHERE started_at = ?', startedAt);
 }

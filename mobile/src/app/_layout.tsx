@@ -7,6 +7,7 @@ import { DATABASE_NAME } from '@/constants/app';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useGoalReminderSync } from '@/features/goals/useGoalReminderSync';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
+import { useRunSync } from '@/features/team/useRunSync';
 import { migrateDatabase } from '@/services/database/migrations';
 import { configureNotifications } from '@/services/notifications/notificationService';
 import { colors } from '@/theme';
@@ -41,6 +42,7 @@ function RootNavigator() {
   const { profile, isLoading } = useProfile();
   const { session, isLoading: isAuthLoading } = useAuth();
   useGoalReminderSync();
+  useRunSync();
 
   if (isLoading || isAuthLoading) {
     return (
@@ -73,6 +75,10 @@ function RootNavigator() {
         <Stack.Screen name="day/[date]" />
         <Stack.Screen name="goal" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="team/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="team/join" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="team/[id]" />
+        <Stack.Screen name="convite/[code]" />
       </Stack.Protected>
     </Stack>
   );

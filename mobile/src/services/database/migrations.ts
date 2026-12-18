@@ -65,6 +65,14 @@ const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE weekly_goal ADD COLUMN reminder_minute INTEGER NOT NULL DEFAULT 0;
   `,
+  // Versão 4: metas em grupo. Marca quais corridas já foram enviadas à API e guarda
+  // as exclusões ainda não enviadas (para funcionar mesmo sem internet).
+  `
+  ALTER TABLE activities ADD COLUMN synced_at INTEGER;
+  CREATE TABLE IF NOT EXISTS pending_run_deletions (
+    started_at INTEGER PRIMARY KEY
+  );
+  `,
 ];
 
 type UserVersionRow = { user_version: number };

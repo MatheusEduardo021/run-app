@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { Button, EmptyState, Screen, ScreenHeader } from '@/components/ui';
 import { ActivityReportView } from '@/features/activity-report/components/ActivityReportView';
+import { requestRunSync } from '@/features/team/runSync';
 import { deleteActivity } from '@/services/database/activityRepository';
 import { parseIdParam } from '@/utils/params';
 
@@ -31,6 +32,7 @@ export default function ActivityDetailScreen() {
         onPress: async () => {
           try {
             await deleteActivity(db, activityId);
+            requestRunSync();
             router.back();
           } catch (error) {
             console.error('[Run] Falha ao excluir a corrida', error);
