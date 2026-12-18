@@ -14,14 +14,13 @@ type WeekStripProps = {
   onSelectDay: (day: DailyTotals) => void;
 };
 
-const CIRCLE = 40;
+const CIRCLE = 34;
 
 /**
- * Faixa simples com os 7 dias da semana, no estilo do calendário do iPhone:
- * letra do dia em cima e o número num círculo.
- * - Dia selecionado: círculo verde cheio.
- * - Hoje (quando não selecionado): só o contorno verde.
- * - Dia com corrida: pontinho verde embaixo.
+ * Faixa com os 7 dias da semana em "pílulas" verticais:
+ * letra do dia em cima e o número num círculo mais escuro.
+ * - Dia selecionado (ou hoje): pílula verde-energia, círculo escuro.
+ * - Dia com corrida: pontinho verde embaixo do número.
  * Todo dia é tocável.
  */
 export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
@@ -42,21 +41,21 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
               selectionFeedback();
               onSelectDay(day);
             }}
-            style={styles.day}
-            pressedScale={0.9}
+            style={[styles.pill, isSelected && styles.pillSelected]}
+            pressedScale={0.92}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={`Dia ${dayNumber}${isToday ? ', hoje' : ''}${hasActivity ? ', com corrida' : ''}`}
           >
-            <AppText variant="caption" color={isToday || isSelected ? colors.primary : colors.textMuted}>
+            <AppText variant="bodyStrong" color={isSelected ? colors.textOnPrimary : colors.textSecondary}>
               {formatWeekdayInitial(day.dayStart)}
             </AppText>
-            <View style={[styles.circle, isToday && styles.circleToday, isSelected && styles.circleSelected]}>
-              <AppText variant="bodyStrong" color={isSelected ? colors.textOnPrimary : colors.textPrimary}>
+            <View style={[styles.circle, isSelected && styles.circleSelected]}>
+              <AppText variant="bodyStrong" color={isSelected ? colors.textOnDark : colors.textPrimary}>
                 {dayNumber}
               </AppText>
             </View>
-            <View style={[styles.dot, hasActivity && styles.dotActive]} />
+            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.brandDeep : colors.primary }]} />
           </PressableScale>
         );
       })}
@@ -67,13 +66,19 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.xs,
   },
-  day: {
+  pill: {
     flex: 1,
     alignItems: 'center',
-    gap: spacing.xxs + 2,
-    paddingVertical: spacing.xxs,
+    gap: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+    borderRadius: 999,
+    backgroundColor: colors.weekPill,
+  },
+  pillSelected: {
+    backgroundColor: colors.primary,
   },
   circle: {
     width: CIRCLE,
@@ -81,22 +86,14 @@ const styles = StyleSheet.create({
     borderRadius: CIRCLE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  circleToday: {
-    borderColor: colors.primary,
+    backgroundColor: colors.weekCircle,
   },
   circleSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.brandDeep,
   },
   dot: {
     width: 5,
     height: 5,
     borderRadius: 2.5,
-  },
-  dotActive: {
-    backgroundColor: colors.primary,
   },
 });

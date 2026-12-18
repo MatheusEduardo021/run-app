@@ -36,7 +36,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: tabIcon('home', 'home-outline') }} />
       <Tabs.Screen
         name="progress"
-        options={{ title: 'Progresso', tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline') }}
+        options={{ title: 'Estatísticas', tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline') }}
       />
       <Tabs.Screen name="history" options={{ title: 'Histórico', tabBarIcon: tabIcon('time', 'time-outline') }} />
       <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: tabIcon('person', 'person-outline') }} />

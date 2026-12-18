@@ -42,6 +42,19 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 export const formatLongDate = (timestamp: number) =>
   capitalize(new Date(timestamp).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }));
 
+/**
+ * Ritmo médio ("pace") em minutos por km, como "5:42".
+ * Sem distância suficiente para calcular, mostra "--:--".
+ */
+export function formatPace(distanceMeters: number, durationMs: number): string {
+  if (distanceMeters < 10 || durationMs <= 0) return '--:--';
+  const secondsPerKm = Math.round(durationMs / 1000 / (distanceMeters / 1000));
+  if (secondsPerKm >= 100 * 60) return '--:--';
+  const minutes = Math.floor(secondsPerKm / 60);
+  const seconds = String(secondsPerKm % 60).padStart(2, '0');
+  return `${minutes}:${seconds}`;
+}
+
 /** "17 de dezembro" */
 export const formatDayMonth = (timestamp: number) =>
   new Date(timestamp).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });

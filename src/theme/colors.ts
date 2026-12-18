@@ -32,6 +32,16 @@ export const colors = {
   accentSoft: '#173A22',
 
   background: '#07110A',
+  /** Pílulas dos dias da semana e o círculo do número dentro delas. */
+  /** Fundo escuro semitransparente (anel do GO! sobre o mapa). */
+  backgroundScrim: 'rgba(7, 17, 10, 0.55)',
+  /** Cores do mapa decorativo atrás do GO!. */
+  mapGround: '#0A1A0F',
+  mapStreet: '#1A4425',
+  mapAvenue: '#21582F',
+  mapWater: '#12301C',
+  weekPill: '#11261A',
+  weekCircle: '#0B1A11',
   surface: '#101F15',
   surfaceMuted: '#18291D',
   border: '#22382A',

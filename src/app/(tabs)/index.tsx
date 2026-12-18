@@ -53,7 +53,11 @@ export default function HomeScreen() {
         <GoButton onPress={() => router.push('/activity/prepare')} />
       </View>
 
-      <TotalsCard title="Esta semana" totals={week.totals} />
+      <TotalsCard
+        title="Esta semana"
+        totals={week.totals}
+        emptyMessage="Comece a sua semana, registrando sua primeira corrida!"
+      />
 
       <View>
         <SectionHeader
@@ -96,7 +100,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hero: {
-    height: 300,
+    height: 340,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: -spacing.lg,
