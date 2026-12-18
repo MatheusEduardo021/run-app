@@ -79,7 +79,7 @@ export function useActivityTracker(weightKg: number | null): ActivityTracker {
         else stop();
       })
       .catch((error: unknown) => {
-        console.error('[PACE] Não foi possível iniciar o GPS', error);
+        console.error('[Run] Não foi possível iniciar o GPS', error);
         setGpsError('Não foi possível acessar o GPS. Verifique as permissões de localização.');
       });
 

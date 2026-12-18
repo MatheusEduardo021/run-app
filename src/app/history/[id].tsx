@@ -33,7 +33,7 @@ export default function ActivityDetailScreen() {
             await deleteActivity(db, activityId);
             router.back();
           } catch (error) {
-            console.error('[PACE] Falha ao excluir a corrida', error);
+            console.error('[Run] Falha ao excluir a corrida', error);
             Alert.alert('Não foi possível excluir', 'Tente novamente.');
           }
         },

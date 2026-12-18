@@ -27,7 +27,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     getProfile(db)
       .then(setProfile)
-      .catch((error: unknown) => console.error('[PACE] Falha ao carregar o perfil', error))
+      .catch((error: unknown) => console.error('[Run] Falha ao carregar o perfil', error))
       .finally(() => setIsLoading(false));
   }, [db]);
 
@@ -39,7 +39,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         cleanupAvatars(input.avatarUri);
       } catch (error) {
         // Limpar fotos antigas é só "faxina": se falhar, o perfil continua salvo.
-        console.warn('[PACE] Não foi possível remover avatares antigos', error);
+        console.warn('[Run] Não foi possível remover avatares antigos', error);
       }
     },
     [db],

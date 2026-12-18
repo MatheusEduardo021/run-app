@@ -17,7 +17,7 @@ export function StatChip({ icon, label, tone = 'soft' }: StatChipProps) {
   const foreground = isPrimary ? colors.textOnPrimary : colors.primary;
 
   return (
-    <View style={[styles.base, { backgroundColor: isPrimary ? colors.primary : colors.primarySoft }]}>
+    <View style={[styles.base, { backgroundColor: isPrimary ? colors.primaryDark : colors.primarySoft }]}>
       <Ionicons name={icon} size={13} color={foreground} />
       <AppText variant="caption" color={foreground} style={styles.label}>
         {label}

@@ -41,7 +41,7 @@ export default function RunningScreen() {
         ],
       );
     } catch (error) {
-      console.error('[PACE] Falha ao salvar a corrida', error);
+      console.error('[Run] Falha ao salvar a corrida', error);
       Alert.alert('Não foi possível salvar', 'Sua corrida continua em andamento. Tente finalizar novamente.');
     } finally {
       setIsFinishing(false);
@@ -61,7 +61,7 @@ export default function RunningScreen() {
 
       <SafeAreaView edges={['top']} style={styles.statusArea} pointerEvents="none">
         <View style={[styles.statusPill, isPaused && styles.statusPaused]}>
-          <View style={[styles.statusDot, { backgroundColor: isPaused ? colors.warning : colors.success }]} />
+          <View style={[styles.statusDot, { backgroundColor: isPaused ? colors.warning : colors.accentDark }]} />
           <AppText variant="label" color={colors.textPrimary}>
             {isPaused ? 'Pausado' : 'Gravando'}
           </AppText>

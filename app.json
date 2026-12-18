@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PACE",
+    "name": "Run!",
     "slug": "pace",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -31,17 +31,17 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "O PACE usa sua localização apenas durante uma corrida iniciada por você, para medir distância, velocidade e desenhar o percurso. Nada é enviado para servidores.",
+          "locationWhenInUsePermission": "O Run! usa sua localização apenas durante uma corrida iniciada por você, para medir distância, velocidade e desenhar o percurso. Nada é enviado para servidores.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false,
-          "locationAlwaysAndWhenInUsePermission": "O PACE não usa localização em segundo plano. A localização é usada apenas durante a corrida, com o app aberto.",
-          "locationAlwaysPermission": "O PACE não usa localização em segundo plano. A localização é usada apenas durante a corrida, com o app aberto."
+          "locationAlwaysAndWhenInUsePermission": "O Run! não usa localização em segundo plano. A localização é usada apenas durante a corrida, com o app aberto.",
+          "locationAlwaysPermission": "O Run! não usa localização em segundo plano. A localização é usada apenas durante a corrida, com o app aberto."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "O PACE acessa suas fotos somente para você escolher um avatar.",
+          "photosPermission": "O Run! acessa suas fotos somente para você escolher um avatar.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -49,8 +49,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "O PACE precisa acessar suas fotos para salvar a imagem do percurso.",
-          "savePhotosPermission": "O PACE salva a imagem do resumo da corrida no app Fotos.",
+          "photosPermission": "O Run! precisa acessar suas fotos para salvar a imagem do percurso.",
+          "savePhotosPermission": "O Run! salva a imagem do resumo da corrida no app Fotos.",
           "isAccessMediaLocationEnabled": false
         }
       ],

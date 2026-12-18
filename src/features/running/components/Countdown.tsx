@@ -30,7 +30,7 @@ export function Countdown({ onFinish }: { onFinish: () => void }) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.overlay]}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <AppText variant="display" color={colors.textOnPrimary} style={styles.number}>
+        <AppText variant="display" color={colors.accent} style={styles.number}>
           {value > 0 ? value : 'GO!'}
         </AppText>
       </Animated.View>
@@ -40,7 +40,7 @@ export function Countdown({ onFinish }: { onFinish: () => void }) {
 
 const styles = StyleSheet.create({
   overlay: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.brandNavy,
     alignItems: 'center',
     justifyContent: 'center',
   },

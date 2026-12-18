@@ -13,7 +13,7 @@ import {
 /**
  * Verifica, em ordem, tudo que precisa estar OK antes de começar a correr:
  * 1. Serviços de localização ligados no iPhone.
- * 2. Permissão concedida ao PACE.
+ * 2. Permissão concedida ao Run!.
  * 3. Sinal GPS com precisão suficiente.
  */
 
@@ -54,7 +54,7 @@ export function useLocationReadiness(): LocationReadiness {
           setStep({ kind: 'acquiring-signal', accuracyMeters: accuracy });
         }
       },
-      (message) => console.warn('[PACE] Erro do GPS na preparação', message),
+      (message) => console.warn('[Run] Erro do GPS na preparação', message),
     );
   }, []);
 
@@ -74,7 +74,7 @@ export function useLocationReadiness(): LocationReadiness {
         setStep({ kind: permission.state === 'denied' ? 'permission-denied' : 'permission-needed' });
       }
     } catch (error) {
-      console.error('[PACE] Falha ao verificar a localização', error);
+      console.error('[Run] Falha ao verificar a localização', error);
       setStep({ kind: 'services-disabled' });
     }
   }, [startSignalCheck, stopSignalCheck]);

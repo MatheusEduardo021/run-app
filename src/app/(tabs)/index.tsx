@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ActivityListItem } from '@/components/cards/ActivityListItem';
-import { AppText, Avatar, EmptyState, PressableScale, Screen, SectionHeader } from '@/components/ui';
+import { AppText, Avatar, BrandLogo, EmptyState, PressableScale, Screen, SectionHeader } from '@/components/ui';
 import { useActivityList } from '@/features/history/useActivityList';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { useToday } from '@/hooks/useToday';
@@ -37,6 +37,7 @@ export default function HomeScreen() {
             {greetingForHour(new Date(now).getHours())}, {profile?.nickname}
           </AppText>
         </View>
+        <BrandLogo variant="mark" height={22} />
       </View>
 
       <WeekStrip days={week.days} />

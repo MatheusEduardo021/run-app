@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Screen } from '@/components/ui';
-import { APP_NAME } from '@/constants/app';
+import { AppText, BrandLogo, Screen } from '@/components/ui';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { ProfileForm } from '@/features/profile/components/ProfileForm';
 import { colors, spacing } from '@/theme';
@@ -17,9 +16,7 @@ export default function OnboardingScreen() {
   return (
     <Screen contentStyle={styles.content}>
       <View style={styles.hero}>
-        <AppText variant="display" color={colors.primary} style={styles.logo}>
-          {APP_NAME}
-        </AppText>
+        <BrandLogo height={56} style={styles.logo} />
         <AppText variant="title" align="center">
           Bem-vindo!
         </AppText>
@@ -42,7 +39,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   logo: {
-    letterSpacing: 8,
-    fontSize: 52,
+    marginBottom: spacing.md,
   },
 });

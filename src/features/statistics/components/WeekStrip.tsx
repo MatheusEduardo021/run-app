@@ -44,7 +44,7 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
                 {new Date(day.dayStart).getDate()}
               </AppText>
             </View>
-            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.surface : colors.primary }]} />
+            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.accent : colors.accentDark }]} />
           </PressableScale>
         );
       })}
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   daySelected: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.brandNavy,
   },
   dateCircle: {
     width: 34,
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
   },
   dateCircleSelected: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.primary,
   },
   dot: {
     width: 6,

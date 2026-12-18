@@ -1,6 +1,7 @@
 /** Componentes visuais reutilizáveis, sem nenhuma regra de negócio. */
 export { AppText } from './AppText';
 export { Avatar } from './Avatar';
+export { BrandLogo } from './BrandLogo';
 export { Button } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';

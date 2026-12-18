@@ -20,7 +20,7 @@ export function useAvatarPicker() {
       if (result.canceled) return null;
       return result.assets[0]?.uri ?? null;
     } catch (error) {
-      console.error('[PACE] Erro ao abrir a galeria', error);
+      console.error('[Run] Erro ao abrir a galeria', error);
       Alert.alert('Não foi possível abrir suas fotos', 'Tente novamente em alguns instantes.');
       return null;
     }

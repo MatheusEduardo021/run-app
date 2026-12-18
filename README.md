@@ -1,6 +1,6 @@
-# PACE
+# Run!
 
-Aplicativo pessoal de corrida para iPhone, feito com **Expo SDK 58**, **React Native**, **TypeScript** e **Expo Router**.
+Aplicativo pessoal de corrida (antes chamado Run!) para iPhone, feito com **Expo SDK 58**, **React Native**, **TypeScript** e **Expo Router**.
 Registra corridas pelo GPS, desenha o percurso no mapa, gera uma imagem PNG do resumo e guarda tudo localmente (SQLite).
 
 ## Como rodar no iPhone (Expo Go)
@@ -13,7 +13,7 @@ Registra corridas pelo GPS, desenha o percurso no mapa, gera uma imagem PNG do r
 Se a rede bloquear a conexão, use `npx expo start --tunnel`.
 
 Todas as bibliotecas usadas existem dentro do Expo Go, então **não é preciso um development build** para testar.
-No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os textos do PACE (em `app.json`) aparecem no build instalável.
+No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os textos do Run! (em `app.json`) aparecem no build instalável.
 
 ## Comandos úteis
 
@@ -84,7 +84,7 @@ que usam `services/` e funções puras de `utils/`.
 7. Fechar o app totalmente, reabrir e conferir Histórico, detalhes e Progresso.
 8. Apagar histórico no Perfil (com confirmação).
 
-## Instalar o PACE no iPhone (EAS Build)
+## Instalar o Run! no iPhone (EAS Build)
 
 O Windows não compila apps iOS; o build é feito nos servidores da Expo (EAS). Requisitos:
 

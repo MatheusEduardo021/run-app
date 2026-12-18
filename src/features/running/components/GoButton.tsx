@@ -28,7 +28,7 @@ export function GoButton({ onPress }: { onPress: () => void }) {
   };
 
   const ringStyle = {
-    opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),
+    opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
     transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }],
   };
 
@@ -42,7 +42,7 @@ export function GoButton({ onPress }: { onPress: () => void }) {
         accessibilityRole="button"
         accessibilityLabel="Iniciar nova corrida"
       >
-        <AppText variant="display" color={colors.textOnPrimary} style={styles.label}>
+        <AppText variant="display" color={colors.textOnAccent} style={styles.label}>
           GO!
         </AppText>
       </PressableScale>
@@ -61,17 +61,17 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    backgroundColor: colors.primaryLight,
+    backgroundColor: colors.accent,
   },
   button: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 6,
-    borderColor: colors.primarySoft,
+    borderColor: colors.brandNavy,
     ...shadows.floating,
   },
   label: {

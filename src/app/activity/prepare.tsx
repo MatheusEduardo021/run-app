@@ -24,7 +24,7 @@ export default function PrepareActivityScreen() {
         <ScreenHeader title="Preparar corrida" showBack />
 
         <Card tone="muted" style={styles.explanation}>
-          <AppText variant="subheading">Por que o PACE usa o GPS?</AppText>
+          <AppText variant="subheading">Por que o Run! usa o GPS?</AppText>
           <AppText variant="body" color={colors.textSecondary}>
             Para medir a distância, a velocidade e desenhar seu percurso no mapa. A localização só é registrada
             durante a corrida, com o app aberto, e fica salva apenas neste iPhone.
@@ -39,7 +39,7 @@ export default function PrepareActivityScreen() {
               Localização Precisa desligada
             </AppText>
             <AppText variant="caption" color={colors.textSecondary}>
-              Sem ela, o iPhone informa uma posição aproximada e a distância fica errada. Ative em Ajustes &gt; PACE
+              Sem ela, o iPhone informa uma posição aproximada e a distância fica errada. Ative em Ajustes &gt; Run!
               &gt; Localização &gt; Localização Precisa.
             </AppText>
           </Card>
@@ -76,7 +76,7 @@ function ActionArea({ step, onRequestPermission, onStart }: ActionAreaProps) {
       return <Button label="Permitir localização" icon="location" onPress={() => void onRequestPermission()} />;
     case 'permission-denied':
       return (
-        <Hint text="O acesso foi negado antes. Libere em Ajustes > PACE > Localização > Durante o Uso do App.">
+        <Hint text="O acesso foi negado antes. Libere em Ajustes > Run! > Localização > Durante o Uso do App.">
           <Button label="Abrir Ajustes" icon="settings-outline" onPress={() => void Linking.openSettings()} />
         </Hint>
       );

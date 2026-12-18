@@ -10,7 +10,7 @@ type CardProps = {
   tone?: 'default' | 'muted' | 'primary';
 };
 
-/** Cartão branco com bordas arredondadas: o bloco visual básico do PACE. */
+/** Cartão branco com bordas arredondadas: o bloco visual básico do Run!. */
 export function Card({ children, style, tone = 'default' }: CardProps) {
   return <View style={[styles.base, toneStyles[tone], style]}>{children}</View>;
 }

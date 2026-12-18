@@ -54,7 +54,7 @@ export function ProfileForm({ initialProfile, submitLabel, onSubmit }: ProfileFo
       const finalAvatarUri = avatarUri && isAvatarNew ? await persistAvatar(avatarUri) : avatarUri;
       await onSubmit({ nickname: nickname.trim(), avatarUri: finalAvatarUri, weightKg: weight.value });
     } catch (error) {
-      console.error('[PACE] Falha ao salvar o perfil', error);
+      console.error('[Run] Falha ao salvar o perfil', error);
       Alert.alert('Não foi possível salvar', 'Tente novamente. Seus dados não foram perdidos.');
     } finally {
       setIsSaving(false);

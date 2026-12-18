@@ -44,7 +44,7 @@ export function useRouteImage(): {
         if (error instanceof PermissionDeniedError) {
           Alert.alert('Permissão necessária', error.message);
         } else {
-          console.error(`[PACE] Falha ao ${action === 'save' ? 'salvar' : 'compartilhar'} a imagem`, error);
+          console.error(`[Run] Falha ao ${action === 'save' ? 'salvar' : 'compartilhar'} a imagem`, error);
           Alert.alert('Algo deu errado', 'Não foi possível gerar a imagem. Tente novamente.');
         }
       } finally {

@@ -20,7 +20,7 @@ export async function saveImageToLibrary(fileUri: string): Promise<void> {
   const permission = await MediaLibrary.requestPermissionsAsync(writeOnly);
   if (!permission.granted) {
     throw new PermissionDeniedError(
-      'O PACE precisa de permissão para adicionar fotos. Você pode liberar em Ajustes > PACE > Fotos.',
+      'O Run! precisa de permissão para adicionar fotos. Você pode liberar em Ajustes > Run! > Fotos.',
     );
   }
   await MediaLibrary.Asset.create(fileUri);

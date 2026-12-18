@@ -14,7 +14,7 @@ const tabIcon = (active: IconName, inactive: IconName) =>
     return <Ionicons name={focused ? active : inactive} size={size} color={typeof color === 'string' ? color : undefined} />;
   };
 
-/** Navegação inferior com as 4 seções principais do PACE. */
+/** Navegação inferior com as 4 seções principais do Run!. */
 export default function TabsLayout() {
   return (
     <Tabs

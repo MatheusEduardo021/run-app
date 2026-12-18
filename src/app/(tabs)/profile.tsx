@@ -34,7 +34,7 @@ export default function ProfileScreen() {
               await reload();
               Alert.alert('Histórico apagado', 'Todas as corridas foram removidas.');
             } catch (error) {
-              console.error('[PACE] Falha ao apagar o histórico', error);
+              console.error('[Run] Falha ao apagar o histórico', error);
               Alert.alert('Não foi possível apagar', 'Tente novamente.');
             }
           },
