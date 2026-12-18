@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 6,
-    borderColor: colors.brandNavy,
+    borderColor: colors.brandDeep,
     ...shadows.floating,
   },
   label: {

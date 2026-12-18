@@ -11,7 +11,7 @@ type AvatarProps = {
 
 /**
  * Mostra a foto do usuário ou, se não houver, a inicial do nickname
- * dentro de um círculo azul-claro.
+ * dentro de um círculo verde-claro.
  */
 export function Avatar({ uri, name, size = 48 }: AvatarProps) {
   const dimension = { width: size, height: size, borderRadius: size / 2 };

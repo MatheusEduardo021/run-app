@@ -28,7 +28,7 @@ type BarChartProps = {
  *
  * Optamos por desenhar o gráfico nós mesmos em vez de instalar uma
  * biblioteca de gráficos: só precisamos de barras, e assim o visual
- * fica idêntico à referência (trilho listrado + barra azul arredondada)
+ * fica idêntico à referência (trilho listrado + barra verde arredondada)
  * sem adicionar dependências.
  */
 export function BarChart({ data, height = 160, selectedKey, formatValue, labelEvery = 1 }: BarChartProps) {
@@ -68,7 +68,7 @@ export function BarChart({ data, height = 160, selectedKey, formatValue, labelEv
                       width={barWidth}
                       height={barHeight}
                       rx={barWidth / 2}
-                      fill={isSelected ? colors.brandNavy : colors.primary}
+                      fill={isSelected ? colors.brandDeep : colors.primary}
                     />
                   ) : null}
                 </G>

@@ -40,7 +40,7 @@ export function Countdown({ onFinish }: { onFinish: () => void }) {
 
 const styles = StyleSheet.create({
   overlay: {
-    backgroundColor: colors.brandNavy,
+    backgroundColor: colors.brandDeep,
     alignItems: 'center',
     justifyContent: 'center',
   },

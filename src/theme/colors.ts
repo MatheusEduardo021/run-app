@@ -1,18 +1,20 @@
 /**
  * Paleta de cores do Run!
  *
- * Identidade visual:
- * - Verde-energia (primary): o verde do corredor do logo e do botão GO!.
- *   É a cor BASE: botões, seleções, gráfico, calendário.
- * - Azul-marinho (navy): texto e ícones SOBRE o verde (branco sobre esse
- *   verde fica ilegível), fundo do ícone e dos selos do logo.
- * - Verde-escuro (primaryDark): verde legível sobre branco, para ícones e links.
- * - Branco e cinza claro neutro: fundos limpos e cartões.
+ * Identidade visual 100% verde (pedido do Matheus):
+ * - Verde-energia (primary #45EE48): o verde do corredor do logo e do botão
+ *   GO!. É a cor BASE: botões, seleções, gráfico, calendário.
+ * - Verde-floresta (brandDeep): o "escuro" da marca. Substitui o antigo
+ *   azul-marinho em contornos, selos do logo, item selecionado e textos.
+ * - Verde-escuro (primaryDark): verde legível sobre branco, para ícones,
+ *   links e o percurso no mapa.
+ * - Fundos em verde-menta bem claro e cinzas puxados para o verde.
  *
  * Nenhuma tela deve usar códigos de cor "soltos": sempre importe daqui.
  */
 export const colors = {
-  brandNavy: '#13293D',
+  /** Verde muito escuro: contornos, selos do logo, itens selecionados. */
+  brandDeep: '#0B3B1E',
   brandGreen: '#45EE48',
 
   primary: '#45EE48',
@@ -26,27 +28,28 @@ export const colors = {
   accentDark: '#12812A',
   accentSoft: '#E3FBE4',
 
-  background: '#F1F4F2',
+  background: '#EEF7EF',
   surface: '#FFFFFF',
-  surfaceMuted: '#F5F7F6',
-  border: '#E3E8E5',
+  surfaceMuted: '#F3F9F4',
+  border: '#DCEBDF',
 
-  textPrimary: '#13293D',
-  textSecondary: '#5F6B78',
-  textMuted: '#9AA5B1',
-  /** Texto sobre o verde: azul-marinho. */
-  textOnPrimary: '#13293D',
-  textOnAccent: '#13293D',
-  /** Texto sobre fundos escuros (vermelho, marinho). */
+  /** Textos em verde quase preto: legíveis e ainda "da família" verde. */
+  textPrimary: '#0F2A18',
+  textSecondary: '#4F6656',
+  textMuted: '#8FA596',
+  /** Texto sobre o verde-energia: verde-floresta. */
+  textOnPrimary: '#0B3B1E',
+  textOnAccent: '#0B3B1E',
+  /** Texto sobre fundos escuros (vermelho, verde-floresta). */
   textOnDark: '#FFFFFF',
 
   success: '#12812A',
   warning: '#D99A21',
   danger: '#D2483F',
 
-  /** O percurso no mapa é azul (pedido do projeto), com início verde e chegada vermelha. */
-  routeLine: '#1F6FEB',
-  routeStart: '#12812A',
+  /** Percurso no mapa em verde escuro (legível sobre o mapa), chegada vermelha. */
+  routeLine: '#12A833',
+  routeStart: '#0B3B1E',
   routeEnd: '#D2483F',
 } as const;
 

@@ -15,7 +15,7 @@ type WeekStripProps = {
 
 /**
  * Faixa com os 7 dias da semana (como na referência visual).
- * Dia de hoje fica azul; dias com corrida ganham um pontinho.
+ * Dia de hoje fica verde; dias com corrida ganham um pontinho.
  */
 export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
   const today = useToday();
@@ -44,7 +44,7 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
                 {new Date(day.dayStart).getDate()}
               </AppText>
             </View>
-            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.brandNavy : colors.primaryDark }]} />
+            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.brandDeep : colors.primaryDark }]} />
           </PressableScale>
         );
       })}
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
   },
   dateCircleSelected: {
-    backgroundColor: colors.brandNavy,
+    backgroundColor: colors.brandDeep,
   },
   dot: {
     width: 6,

@@ -20,7 +20,7 @@ type BrandLogoProps = {
 
 /**
  * Logo do Run!. O texto do logo é branco e o fundo da imagem é transparente,
- * então ele sempre aparece sobre um "selo" azul-marinho para ficar legível.
+ * então ele sempre aparece sobre um "selo" verde-floresta para ficar legível.
  */
 export function BrandLogo({ variant = 'full', height, style }: BrandLogoProps) {
   const ratio = variant === 'full' ? FULL_RATIO : MARK_RATIO;
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.brandNavy,
+    backgroundColor: colors.brandDeep,
     borderRadius: radius.lg,
     gap: spacing.xs,
   },
