@@ -8,12 +8,17 @@ import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useGoalReminderSync } from '@/features/goals/useGoalReminderSync';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
 import { useRunSync } from '@/features/team/useRunSync';
+import { useAppUpdates } from '@/hooks/useAppUpdates';
 import { migrateDatabase } from '@/services/database/migrations';
+import { stopLeftoverRunTracking } from '@/services/location/locationService';
 import { configureNotifications } from '@/services/notifications/notificationService';
 import { colors } from '@/theme';
 
 // Avisos da meta aparecem mesmo com o app aberto.
 configureNotifications();
+// Importar o serviço de localização registra a tarefa do GPS da corrida; se o app
+// foi fechado no meio de uma corrida, desligamos o GPS que ficou para trás.
+stopLeftoverRunTracking();
 
 /**
  * Layout raiz: a "casca" de todo o app.
@@ -43,6 +48,7 @@ function RootNavigator() {
   const { session, isLoading: isAuthLoading } = useAuth();
   useGoalReminderSync();
   useRunSync();
+  useAppUpdates();
 
   if (isLoading || isAuthLoading) {
     return (

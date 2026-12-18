@@ -16,8 +16,8 @@ import { colors, radius, shadows, spacing } from '@/theme';
 
 /**
  * Tela da corrida em andamento.
- * `useKeepAwake` impede que a tela apague: nesta primeira versão o GPS
- * funciona com o app aberto (sem rastreamento em segundo plano).
+ * `useKeepAwake` mantém a tela acesa enquanto o app está na frente; se você travar
+ * a tela, o GPS continua gravando em segundo plano.
  */
 export default function RunningScreen() {
   useKeepAwake();

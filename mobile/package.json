@@ -26,6 +26,8 @@
     "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
+    "expo-task-manager": "~58.0.16",
+    "expo-updates": "~58.0.24",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -47,7 +49,8 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "update:iphone": "npx eas-cli@latest update --channel production --environment production --platform ios"
   },
   "private": true
 }

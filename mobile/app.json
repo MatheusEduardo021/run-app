@@ -2,7 +2,7 @@
   "expo": {
     "name": "Run!",
     "slug": "pace",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -32,11 +32,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "O Run! usa sua localização apenas durante uma corrida iniciada por você, para medir distância, velocidade e desenhar o percurso. Nada é enviado para servidores.",
-          "isIosBackgroundLocationEnabled": false,
+          "locationWhenInUsePermission": "O Run! usa sua localização apenas durante uma corrida iniciada por você (inclusive com a tela travada), para medir distância, velocidade e desenhar o percurso. O percurso fica só no seu iPhone.",
+          "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": false,
-          "locationAlwaysAndWhenInUsePermission": "O Run! não usa localização em segundo plano. A localização é usada apenas durante a corrida, com o app aberto.",
-          "locationAlwaysPermission": "O Run! não usa localização em segundo plano. A localização é usada apenas durante a corrida, com o app aberto."
+          "locationAlwaysAndWhenInUsePermission": "O Run! só usa a localização durante uma corrida iniciada por você. Com a tela travada, a corrida continua sendo gravada.",
+          "locationAlwaysPermission": "O Run! só usa a localização durante uma corrida iniciada por você."
         }
       ],
       [
@@ -69,6 +69,23 @@
     "scheme": "pace",
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f2f4455b-8b2a-46b9-887c-ef320555ea10"
+      }
+    },
+    "owner": "mthx2001",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/f2f4455b-8b2a-46b9-887c-ef320555ea10",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     }
   }
 }

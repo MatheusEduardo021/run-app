@@ -27,7 +27,7 @@ export default function PrepareActivityScreen() {
           <AppText variant="subheading">Por que o Run! usa o GPS?</AppText>
           <AppText variant="body" color={colors.textSecondary}>
             Para medir a distância, a velocidade e desenhar seu percurso no mapa. A localização só é registrada
-            durante a corrida, com o app aberto, e fica salva apenas neste iPhone.
+            durante a corrida (pode travar a tela que ela continua) e fica salva apenas neste iPhone.
           </AppText>
         </Card>
 

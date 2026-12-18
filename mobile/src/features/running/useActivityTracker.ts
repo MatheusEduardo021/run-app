@@ -3,7 +3,12 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { requestRunSync } from '@/features/team/runSync';
 import { insertActivity } from '@/services/database/activityRepository';
-import { watchLocation, type LocationReading, type StopWatching } from '@/services/location/locationService';
+import {
+  startRunTracking,
+  watchLocation,
+  type LocationReading,
+  type StopWatching,
+} from '@/services/location/locationService';
 import type { ActivityMetrics } from '@/types/activity';
 import {
   applyReading,
@@ -20,6 +25,7 @@ import {
  * Hook que conecta o GPS (serviço) ao "cérebro" (trackingEngine) e à tela.
  *
  * - Liga o GPS ao montar a tela e desliga ao sair (privacidade + bateria).
+ * - O GPS segue gravando com a tela travada e se recupera sozinho se o sinal cair.
  * - Atualiza um relógio a cada segundo para o cronômetro.
  * - Expõe ações simples para a tela: pause, resume e finish.
  */
@@ -53,6 +59,8 @@ export type ActivityTracker = {
 };
 
 const CLOCK_TICK_MS = 1000;
+const GPS_RETRY_MS = 2000;
+const GPS_SEARCHING_MESSAGE = 'Sinal do GPS fraco. Procurando de novo…';
 
 export function useActivityTracker(weightKg: number | null): ActivityTracker {
   const db = useSQLiteContext();
@@ -70,22 +78,53 @@ export function useActivityTracker(weightKg: number | null): ActivityTracker {
   // Liga o GPS uma única vez e garante que ele seja desligado ao sair.
   useEffect(() => {
     let isMounted = true;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-    watchLocation(
-      (reading) => dispatch({ type: 'reading', reading }),
-      (message) => setGpsError(message),
-    )
-      .then((stop) => {
-        if (isMounted) stopWatchingRef.current = stop;
-        else stop();
+    const onReading = (reading: LocationReading) => {
+      setGpsError(null);
+      dispatch({ type: 'reading', reading });
+    };
+
+    const keep = (stop: StopWatching) => {
+      if (isMounted) stopWatchingRef.current = stop;
+      else stop();
+    };
+
+    // Plano B (sem segundo plano): o watch do expo-location morre no primeiro erro,
+    // então religamos sozinhos depois de um instante.
+    const startForegroundWatch = () => {
+      watchLocation(onReading, (message) => {
+        console.warn('[Run] GPS caiu, religando', message);
+        setGpsError(GPS_SEARCHING_MESSAGE);
+        stopWatchingRef.current?.();
+        stopWatchingRef.current = null;
+        if (isMounted) retryTimer = setTimeout(startForegroundWatch, GPS_RETRY_MS);
       })
+        .then(keep)
+        .catch((error: unknown) => {
+          console.error('[Run] Não foi possível iniciar o GPS', error);
+          setGpsError('Não foi possível acessar o GPS. Verifique as permissões de localização.');
+        });
+    };
+
+    // Plano A: GPS que continua com a tela travada. Erros passageiros (perda de
+    // sinal) não desligam o GPS; só avisamos até a próxima leitura chegar.
+    startRunTracking({
+      onReadings: (readings) => readings.forEach(onReading),
+      onError: (message) => {
+        console.warn('[Run] Erro passageiro do GPS', message);
+        setGpsError(GPS_SEARCHING_MESSAGE);
+      },
+    })
+      .then(keep)
       .catch((error: unknown) => {
-        console.error('[Run] Não foi possível iniciar o GPS', error);
-        setGpsError('Não foi possível acessar o GPS. Verifique as permissões de localização.');
+        console.warn('[Run] GPS em segundo plano indisponível; usando só com o app aberto', error);
+        if (isMounted) startForegroundWatch();
       });
 
     return () => {
       isMounted = false;
+      if (retryTimer) clearTimeout(retryTimer);
       stopWatchingRef.current?.();
       stopWatchingRef.current = null;
     };

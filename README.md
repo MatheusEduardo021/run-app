@@ -17,11 +17,26 @@ No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os text
 
 ## Instalar no iPhone sem o Expo Go (grátis)
 
-1. No GitHub: aba **Actions** > **iPhone (Sideloadly)** > **Run workflow**. Em uns 30 minutos sai um Release com o `Run.ipa`.
+1. No GitHub: aba **Actions** > **iPhone (Sideloadly)** > **Run workflow**. Em uns 10 minutos sai um Release com o `Run.ipa`.
 2. Baixe o `Run.ipa` e instale com o [Sideloadly](https://sideloadly.io) usando seu Apple ID (iPhone no cabo).
 3. No iPhone: ligue o Modo de Desenvolvedor e confie no seu Apple ID em Ajustes > Geral > VPN e Gerenciamento de Dispositivos.
 
 Com Apple ID gratuito o app vale por 7 dias (depois é só reinstalar o mesmo arquivo; os dados ficam) e o "Entrar com a Apple" fica escondido.
+
+### Atualizar sem cabo (EAS Update)
+
+Mudanças só de JavaScript (telas, textos, cores, correções) chegam pelo ar: dentro de `mobile/`, rode
+
+```bash
+npm run update:iphone -- --message "o que mudou"
+```
+
+Na próxima vez que o app abrir, ele baixa a versão nova e pergunta se pode reiniciar.
+As variáveis (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_SIDELOAD_BUILD`) vêm do ambiente `production` do projeto no expo.dev.
+
+Mudou algo nativo (biblioteca nova com código nativo, permissão, plugin no `app.json`)? Aí precisa de um `Run.ipa` novo:
+suba o `version` no `app.json` (ex.: 1.1.0 → 1.2.0) e rode o workflow. O app só aceita atualizações da mesma `version`
+(`runtimeVersion: appVersion`), então um iPhone com o app antigo nunca recebe código que ele não consegue rodar.
 
 ## Estrutura do repositório
 
@@ -43,6 +58,7 @@ O login com a Apple funciona no Expo Go; o login com Google precisa de um develo
 | `npm run lint` | confere padrões de código (ESLint) |
 | `npx expo-doctor` | diagnostica dependências e configuração |
 | `npx expo install <pacote>` | instala bibliotecas na versão compatível com o SDK |
+| `npm run update:iphone` | publica uma atualização pelo ar para o app instalado no iPhone |
 
 ## Arquitetura do app
 
