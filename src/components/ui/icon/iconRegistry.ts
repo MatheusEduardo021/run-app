@@ -50,6 +50,10 @@ export const ICONS = {
   trophy: { sf: 'trophy.fill', ionicon: 'trophy' },
   plus: { sf: 'plus', ionicon: 'add' },
   minus: { sf: 'minus', ionicon: 'remove' },
+  medal: { sf: 'medal.fill', ionicon: 'medal' },
+  lock: { sf: 'lock.fill', ionicon: 'lock-closed' },
+  sunrise: { sf: 'sunrise.fill', ionicon: 'sunny' },
+  moon: { sf: 'moon.stars.fill', ionicon: 'moon' },
 } as const satisfies Record<string, { sf: SFSymbol; ionicon: IoniconName }>;
 
 export type IconName = keyof typeof ICONS;

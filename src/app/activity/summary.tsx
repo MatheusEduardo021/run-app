@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { ActivityReportView } from '@/features/activity-report/components/ActivityReportView';
+import { RunPointsBanner } from '@/features/challenges/components/RunPointsBanner';
 import { GoalRunResult } from '@/features/goals/components/GoalRunResult';
 import { useWeeklyGoal } from '@/features/goals/useWeeklyGoal';
 import { useToday } from '@/hooks/useToday';
@@ -29,7 +30,12 @@ export default function ActivitySummaryScreen() {
       activityId={activityId}
       title="Corrida concluída!"
       showBack={false}
-      renderExtra={(activity) => (goal.data ? <GoalRunResult run={activity} progress={goal.data} /> : null)}
+      renderExtra={(activity) => (
+        <>
+          <RunPointsBanner run={activity} />
+          {goal.data ? <GoalRunResult run={activity} progress={goal.data} /> : null}
+        </>
+      )}
       renderFooter={() => <Button label="CONCLUÍDO" icon="checkmark" onPress={goHome} />}
     />
   );

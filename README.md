@@ -83,6 +83,16 @@ quantas corridas por semana e a distância mínima de cada uma (ex.: 3 corridas 
 - **Avisos (notificações locais, sem servidor):** lembrete diário no horário escolhido (atalhos 7h/12h/18h/20h ou "Outro" com a roleta de horário do iOS) até a meta da semana ser batida,
   e um aviso logo após salvar uma corrida válida / ao bater a meta. Funcionam no Expo Go.
 
+## Desafios (pontos, níveis e conquistas)
+
+Aba "Desafios": um joguinho calculado só a partir das corridas reais salvas no iPhone.
+
+- **Pontos por corrida:** 10 + 10 por km.
+- **Missões da semana** (renovam no domingo): correr 2 vezes, somar 10 km, uma corrida de 30 min, correr em 2 dias seguidos e, com meta, bater a meta semanal.
+- **Conquistas** (uma vez só): primeira corrida, 5 km e 10 km de uma vez, 10/50 corridas, 50/100 km no total, 4 semanas seguidas, Madrugador, Coruja, Meta batida.
+- **Níveis:** 100, 300, 600, 1000... pontos (Iniciante → Corredor → Corredor dedicado → Atleta → Lenda Run!).
+- **Sequência:** semanas seguidas com pelo menos uma corrida (semanal, para não pressionar o descanso).
+
 ## Roteiro de testes no iPhone
 
 1. Primeiro acesso: criar perfil com e sem avatar; fechar e abrir o app (deve ir direto para a Home).
