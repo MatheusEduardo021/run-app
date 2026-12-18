@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ActivityListItem } from '@/components/cards/ActivityListItem';
+import { MapBackdrop } from '@/components/decor/MapBackdrop';
 import { AppText, Avatar, BrandLogo, EmptyState, PressableScale, Screen, SectionHeader } from '@/components/ui';
 import { useActivityList } from '@/features/history/useActivityList';
 import { useProfile } from '@/features/profile/ProfileProvider';
@@ -40,9 +41,17 @@ export default function HomeScreen() {
         <BrandLogo variant="mark" height={22} />
       </View>
 
-      <WeekStrip days={week.days} />
+      {/* Tocar num dia abre a tela com as corridas daquele dia. */}
+      <WeekStrip
+        days={week.days}
+        selectedKey={null}
+        onSelectDay={(day) => router.push({ pathname: '/day/[date]', params: { date: day.key } })}
+      />
 
-      <GoButton onPress={() => router.push('/activity/prepare')} />
+      <View style={styles.hero}>
+        <MapBackdrop style={styles.heroBackdrop} />
+        <GoButton onPress={() => router.push('/activity/prepare')} />
+      </View>
 
       <TotalsCard title="Esta semana" totals={week.totals} />
 
@@ -85,6 +94,17 @@ const styles = StyleSheet.create({
   },
   headerText: {
     flex: 1,
+  },
+  hero: {
+    height: 300,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: -spacing.lg,
+  },
+  // O mapa vai de borda a borda da tela (ignora o recuo lateral da página).
+  heroBackdrop: {
+    left: -spacing.lg,
+    right: -spacing.lg,
   },
   list: {
     gap: spacing.sm,

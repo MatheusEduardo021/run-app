@@ -53,6 +53,7 @@ function RootNavigator() {
         <Stack.Screen name="activity/running" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="activity/summary" options={{ gestureEnabled: false }} />
         <Stack.Screen name="history/[id]" />
+        <Stack.Screen name="day/[date]" />
         <Stack.Screen name="profile/edit" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

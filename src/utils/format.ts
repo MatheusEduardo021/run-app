@@ -42,6 +42,10 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 export const formatLongDate = (timestamp: number) =>
   capitalize(new Date(timestamp).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }));
 
+/** "17 de dezembro" */
+export const formatDayMonth = (timestamp: number) =>
+  new Date(timestamp).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
+
 /** "17/12/2026" */
 export const formatShortDate = (timestamp: number) =>
   new Date(timestamp).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });

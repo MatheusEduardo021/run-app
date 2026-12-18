@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card, StatChip } from '@/components/ui';
+import { AppText, Button, Card, StatChip } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 import { formatDistanceKm, formatDurationShort, formatEnergyKcal, formatLongDate } from '@/utils/format';
 import type { DailyTotals } from '../aggregate';
@@ -19,6 +20,14 @@ export function DayDetailCard({ day }: { day: DailyTotals }) {
           <StatChip icon="energy" label={`~${formatEnergyKcal(day.energyKcal)} kcal`} />
           <StatChip icon="run" label={day.activityCount === 1 ? '1 corrida' : `${day.activityCount} corridas`} />
         </View>
+      ) : null}
+      {hasActivity ? (
+        <Button
+          label="Ver corridas e trajetos"
+          icon="map"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/day/[date]', params: { date: day.key } })}
+        />
       ) : (
         <AppText variant="body" color={colors.textSecondary}>
           Nenhuma corrida neste dia.
