@@ -54,6 +54,8 @@ export const ICONS = {
   lock: { sf: 'lock.fill', ionicon: 'lock-closed' },
   sunrise: { sf: 'sunrise.fill', ionicon: 'sunny' },
   moon: { sf: 'moon.stars.fill', ionicon: 'moon' },
+  account: { sf: 'person.crop.circle', ionicon: 'person-circle-outline' },
+  logout: { sf: 'rectangle.portrait.and.arrow.right', ionicon: 'log-out-outline' },
 } as const satisfies Record<string, { sf: SFSymbol; ionicon: IoniconName }>;
 
 export type IconName = keyof typeof ICONS;

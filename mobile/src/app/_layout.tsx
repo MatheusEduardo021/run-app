@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { DATABASE_NAME } from '@/constants/app';
+import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useGoalReminderSync } from '@/features/goals/useGoalReminderSync';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
 import { migrateDatabase } from '@/services/database/migrations';
@@ -17,26 +18,31 @@ configureNotifications();
  * Layout raiz: a "casca" de todo o app.
  *
  * 1. <SQLiteProvider> abre o banco e roda as migrações ANTES de mostrar as telas.
- * 2. <ProfileProvider> carrega o perfil e o disponibiliza para todas as telas.
- * 3. <RootNavigator> decide o que pode ser acessado: sem perfil, só o onboarding;
- *    com perfil, o resto do app (o Expo Router redireciona sozinho).
+ * 2. <AuthProvider> carrega a sessão da conta (login na API).
+ * 3. <ProfileProvider> carrega o perfil e o disponibiliza para todas as telas.
+ * 4. <RootNavigator> decide o que pode ser acessado: sem login, só a tela de login;
+ *    logado sem perfil, só o onboarding; com os dois, o resto do app
+ *    (o Expo Router redireciona sozinho).
  */
 export default function RootLayout() {
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase} useSuspense={false}>
-      <ProfileProvider>
-        <StatusBar style="light" />
-        <RootNavigator />
-      </ProfileProvider>
+      <AuthProvider>
+        <ProfileProvider>
+          <StatusBar style="light" />
+          <RootNavigator />
+        </ProfileProvider>
+      </AuthProvider>
     </SQLiteProvider>
   );
 }
 
 function RootNavigator() {
   const { profile, isLoading } = useProfile();
+  const { session, isLoading: isAuthLoading } = useAuth();
   useGoalReminderSync();
 
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={colors.primaryDark} />
@@ -44,15 +50,20 @@ function RootNavigator() {
     );
   }
 
+  const isSignedIn = session !== null;
   const hasProfile = profile !== null;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={!hasProfile}>
+      <Stack.Protected guard={!isSignedIn}>
+        <Stack.Screen name="login" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={isSignedIn && !hasProfile}>
         <Stack.Screen name="onboarding/index" />
       </Stack.Protected>
 
-      <Stack.Protected guard={hasProfile}>
+      <Stack.Protected guard={isSignedIn && hasProfile}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="activity/prepare" options={{ presentation: 'fullScreenModal' }} />
         {/* Durante a corrida, o gesto de "voltar" fica desligado para evitar saídas acidentais. */}

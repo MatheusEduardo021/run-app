@@ -5,6 +5,7 @@ import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { MetricCard } from '@/components/cards/MetricCard';
 import { AppIcon, AppText, Avatar, Button, Card, Screen, ScreenHeader, type IconName } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { useFocusedQuery } from '@/hooks/useFocusedQuery';
 import { deleteAllActivities, getLifetimeTotals } from '@/services/database/activityRepository';
@@ -15,6 +16,7 @@ import { formatDistanceKm, formatDurationShort } from '@/utils/format';
 export default function ProfileScreen() {
   const db = useSQLiteContext();
   const { profile } = useProfile();
+  const { session, signOut } = useAuth();
   const loadTotals = useCallback(() => getLifetimeTotals(db), [db]);
   const { data: totals, reload } = useFocusedQuery(loadTotals);
 
@@ -42,6 +44,15 @@ export default function ProfileScreen() {
     );
   };
 
+  const confirmSignOut = () => {
+    Alert.alert('Sair da conta?', 'Suas corridas e seu perfil continuam salvos neste iPhone.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Sair', style: 'destructive', onPress: () => void signOut() },
+    ]);
+  };
+
+  const account = session?.user;
+
   return (
     <Screen>
       <ScreenHeader title="Perfil" large />
@@ -66,8 +77,17 @@ export default function ProfileScreen() {
       <Button label="Meta semanal e lembretes" icon="goal" variant="secondary" onPress={() => router.push('/goal')} />
 
       <Card style={styles.section}>
+        <AppText variant="subheading">Conta</AppText>
+        <PrivacyItem
+          icon="account"
+          text={account?.email ?? account?.name ?? 'Conectado com a Apple (e-mail não compartilhado).'}
+        />
+        <Button label="Sair da conta" icon="logout" variant="ghost" onPress={confirmSignOut} />
+      </Card>
+
+      <Card style={styles.section}>
         <AppText variant="subheading">Privacidade</AppText>
-        <PrivacyItem icon="iphone" text="Seus dados ficam apenas neste iPhone. Não há conta, servidor ou nuvem." />
+        <PrivacyItem icon="iphone" text="Suas corridas ficam neste iPhone. A conta serve só para entrar no app." />
         <PrivacyItem icon="location" text="A localização só é usada durante uma corrida iniciada por você, com o app aberto." />
         <PrivacyItem icon="offline" text="Nenhuma coordenada é enviada para servidores externos." />
         <Button

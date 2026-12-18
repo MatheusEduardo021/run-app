@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.matheuseduardo021.pace",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -61,7 +62,9 @@
           "color": "#45EE48"
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-secure-store",
+      "expo-apple-authentication"
     ],
     "scheme": "pace",
     "experiments": {

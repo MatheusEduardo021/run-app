@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, BrandLogo, Screen } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { ProfileForm } from '@/features/profile/components/ProfileForm';
 import { colors, spacing } from '@/theme';
@@ -12,6 +13,9 @@ import { colors, spacing } from '@/theme';
  */
 export default function OnboardingScreen() {
   const { updateProfile } = useProfile();
+  const { session } = useAuth();
+  // Se a conta (Apple/Google) trouxe um nome, ele já vem preenchido.
+  const accountName = session?.user.name;
 
   return (
     <Screen contentStyle={styles.content}>
@@ -21,11 +25,15 @@ export default function OnboardingScreen() {
           Bem-vindo!
         </AppText>
         <AppText variant="body" color={colors.textSecondary} align="center">
-          Registre suas corridas com o GPS do iPhone e acompanhe sua evolução. Sem cadastro, sem e-mail: tudo fica
-          salvo apenas neste aparelho.
+          Registre suas corridas com o GPS do iPhone e acompanhe sua evolução. Suas corridas ficam salvas apenas
+          neste aparelho.
         </AppText>
       </View>
-      <ProfileForm submitLabel="Criar perfil" onSubmit={updateProfile} />
+      <ProfileForm
+        initialProfile={accountName ? { nickname: accountName, avatarUri: null, weightKg: null } : null}
+        submitLabel="Criar perfil"
+        onSubmit={updateProfile}
+      />
     </Screen>
   );
 }
