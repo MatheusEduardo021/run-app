@@ -15,6 +15,8 @@ type ActivityReportViewProps = {
   showBack: boolean;
   /** Botões extras no final (ex.: CONCLUÍDO no resumo, Excluir no histórico). */
   renderFooter?: (activity: ActivityDetail) => ReactNode;
+  /** Conteúdo extra logo abaixo do cartão (ex.: resultado da meta no resumo). */
+  renderExtra?: (activity: ActivityDetail) => ReactNode;
 };
 
 /**
@@ -22,7 +24,7 @@ type ActivityReportViewProps = {
  * todas as estatísticas e os botões SALVAR IMAGEM e COMPARTILHAR.
  * Usado tanto no resumo pós-corrida quanto nos detalhes do histórico.
  */
-export function ActivityReportView({ activityId, title, showBack, renderFooter }: ActivityReportViewProps) {
+export function ActivityReportView({ activityId, title, showBack, renderFooter, renderExtra }: ActivityReportViewProps) {
   const { data: activity, isLoading, error } = useActivityDetail(activityId);
   const { cardRef, busyAction, saveImage, share } = useRouteImage();
 
@@ -61,6 +63,8 @@ export function ActivityReportView({ activityId, title, showBack, renderFooter }
               style={styles.action}
             />
           </View>
+
+          {renderExtra?.(activity)}
 
           <ActivityStatsGrid activity={activity} />
 

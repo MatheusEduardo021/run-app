@@ -2,6 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { ActivityReportView } from '@/features/activity-report/components/ActivityReportView';
+import { GoalRunResult } from '@/features/goals/components/GoalRunResult';
+import { useWeeklyGoal } from '@/features/goals/useWeeklyGoal';
+import { useToday } from '@/hooks/useToday';
 import { parseIdParam } from '@/utils/params';
 
 /** Resumo exibido logo após FINALIZAR. CONCLUÍDO volta para a Home. */
@@ -9,6 +12,8 @@ export default function ActivitySummaryScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const activityId = parseIdParam(params.id);
   const goHome = () => router.dismissTo('/');
+  const now = useToday();
+  const goal = useWeeklyGoal(now);
 
   if (activityId === null) {
     return (
@@ -24,6 +29,7 @@ export default function ActivitySummaryScreen() {
       activityId={activityId}
       title="Corrida concluída!"
       showBack={false}
+      renderExtra={(activity) => (goal.data ? <GoalRunResult run={activity} progress={goal.data} /> : null)}
       renderFooter={() => <Button label="CONCLUÍDO" icon="checkmark" onPress={goHome} />}
     />
   );

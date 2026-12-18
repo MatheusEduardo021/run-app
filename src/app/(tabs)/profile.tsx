@@ -63,6 +63,8 @@ export default function ProfileScreen() {
       </View>
       <MetricCard icon="time" label="Tempo total em atividade" value={formatDurationShort(totals?.durationMs ?? 0)} />
 
+      <Button label="Meta semanal e lembretes" icon="goal" variant="secondary" onPress={() => router.push('/goal')} />
+
       <Card style={styles.section}>
         <AppText variant="subheading">Privacidade</AppText>
         <PrivacyItem icon="iphone" text="Seus dados ficam apenas neste iPhone. Não há conta, servidor ou nuvem." />

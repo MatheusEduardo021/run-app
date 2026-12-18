@@ -50,6 +50,17 @@ const MIGRATIONS: readonly string[] = [
 
   CREATE INDEX IF NOT EXISTS idx_points_activity ON activity_points (activity_id, seq);
   `,
+  // Versão 2: meta semanal opcional (no máximo uma, como o perfil).
+  `
+  CREATE TABLE IF NOT EXISTS weekly_goal (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    runs_per_week INTEGER NOT NULL,
+    min_distance_m REAL NOT NULL,
+    reminders_enabled INTEGER NOT NULL,
+    reminder_hour INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 type UserVersionRow = { user_version: number };

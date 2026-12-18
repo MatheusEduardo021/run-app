@@ -73,6 +73,16 @@ que usam `services/` e funções puras de `utils/`.
 - Energia: `MET × peso × horas` (Compendium of Physical Activities). **Sempre uma estimativa.**
 - Privacidade: localização só durante a corrida, com o app aberto (tela mantida acesa), nada sai do aparelho.
 
+## Meta semanal (opcional)
+
+Em Perfil > "Meta semanal e lembretes" (ou no cartão da Início) você define:
+quantas corridas por semana e a distância mínima de cada uma (ex.: 3 corridas de 5 km).
+
+- **Corrida válida:** atingiu a distância mínima.
+- **Bônus:** o que passar da distância mínima vira "km bônus"; corridas válidas além da meta são "corridas bônus".
+- **Avisos (notificações locais, sem servidor):** lembrete diário no horário escolhido até a meta da semana ser batida,
+  e um aviso logo após salvar uma corrida válida / ao bater a meta. Funcionam no Expo Go.
+
 ## Roteiro de testes no iPhone
 
 1. Primeiro acesso: criar perfil com e sem avatar; fechar e abrir o app (deve ir direto para a Home).

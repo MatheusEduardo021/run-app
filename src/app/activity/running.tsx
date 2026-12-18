@@ -1,11 +1,13 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LiveRouteMap } from '@/components/maps/LiveRouteMap';
 import { AppText } from '@/components/ui';
+import { handleRunSavedForGoal } from '@/features/goals/goalNotifications';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { LiveMetricsPanel } from '@/features/running/components/LiveMetricsPanel';
 import { RunControls } from '@/features/running/components/RunControls';
@@ -19,6 +21,7 @@ import { colors, radius, shadows, spacing } from '@/theme';
  */
 export default function RunningScreen() {
   useKeepAwake();
+  const db = useSQLiteContext();
   const { profile } = useProfile();
   const tracker = useActivityTracker(profile?.weightKg ?? null);
   const [isFinishing, setIsFinishing] = useState(false);
@@ -29,6 +32,10 @@ export default function RunningScreen() {
     try {
       const result = await tracker.finish();
       if (result.kind === 'saved') {
+        // Avisos da meta semanal (se houver). Uma falha aqui nunca bloqueia o resumo.
+        void handleRunSavedForGoal(db, result.activityId).catch((error: unknown) =>
+          console.error('[Run] Falha ao atualizar avisos da meta', error),
+        );
         router.replace({ pathname: '/activity/summary', params: { id: String(result.activityId) } });
         return;
       }

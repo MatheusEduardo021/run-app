@@ -44,6 +44,12 @@ export const ICONS = {
   success: { sf: 'checkmark.circle.fill', ionicon: 'checkmark-circle' },
   failure: { sf: 'xmark.circle.fill', ionicon: 'close-circle' },
   photo: { sf: 'photo.on.rectangle', ionicon: 'images-outline' },
+  goal: { sf: 'target', ionicon: 'flag-outline' },
+  bell: { sf: 'bell.fill', ionicon: 'notifications-outline' },
+  bonus: { sf: 'star.fill', ionicon: 'star' },
+  trophy: { sf: 'trophy.fill', ionicon: 'trophy' },
+  plus: { sf: 'plus', ionicon: 'add' },
+  minus: { sf: 'minus', ionicon: 'remove' },
 } as const satisfies Record<string, { sf: SFSymbol; ionicon: IoniconName }>;
 
 export type IconName = keyof typeof ICONS;

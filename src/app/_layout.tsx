@@ -4,9 +4,14 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { DATABASE_NAME } from '@/constants/app';
+import { useGoalReminderSync } from '@/features/goals/useGoalReminderSync';
 import { ProfileProvider, useProfile } from '@/features/profile/ProfileProvider';
 import { migrateDatabase } from '@/services/database/migrations';
+import { configureNotifications } from '@/services/notifications/notificationService';
 import { colors } from '@/theme';
+
+// Avisos da meta aparecem mesmo com o app aberto.
+configureNotifications();
 
 /**
  * Layout raiz: a "casca" de todo o app.
@@ -29,6 +34,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { profile, isLoading } = useProfile();
+  useGoalReminderSync();
 
   if (isLoading) {
     return (
@@ -54,6 +60,7 @@ function RootNavigator() {
         <Stack.Screen name="activity/summary" options={{ gestureEnabled: false }} />
         <Stack.Screen name="history/[id]" />
         <Stack.Screen name="day/[date]" />
+        <Stack.Screen name="goal" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile/edit" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>

@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityListItem } from '@/components/cards/ActivityListItem';
 import { MapBackdrop } from '@/components/decor/MapBackdrop';
 import { AppText, Avatar, BrandLogo, EmptyState, PressableScale, Screen, SectionHeader } from '@/components/ui';
+import { GoalCard } from '@/features/goals/components/GoalCard';
+import { useWeeklyGoal } from '@/features/goals/useWeeklyGoal';
 import { useActivityList } from '@/features/history/useActivityList';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { useToday } from '@/hooks/useToday';
@@ -22,6 +24,7 @@ export default function HomeScreen() {
   const now = useToday();
   const week = usePeriodStatistics('week', now);
   const recent = useActivityList(RECENT_LIMIT);
+  const goal = useWeeklyGoal(now);
   const recentActivities = recent.data ?? [];
 
   return (
@@ -58,6 +61,10 @@ export default function HomeScreen() {
         totals={week.totals}
         emptyMessage="Comece a sua semana, registrando sua primeira corrida!"
       />
+
+      {goal.isLoading && goal.data === undefined ? null : (
+        <GoalCard progress={goal.data ?? null} onPress={() => router.push('/goal')} />
+      )}
 
       <View>
         <SectionHeader

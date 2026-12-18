@@ -54,7 +54,13 @@
           "isAccessMediaLocationEnabled": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#45EE48"
+        }
+      ]
     ],
     "scheme": "pace",
     "experiments": {

@@ -9,16 +9,19 @@ type IconButtonProps = {
   onPress: () => void;
   accessibilityLabel: string;
   size?: number;
+  disabled?: boolean;
 };
 
 /** Botão redondo branco só com ícone (ex.: voltar, editar). */
-export function IconButton({ icon, onPress, accessibilityLabel, size = 48 }: IconButtonProps) {
+export function IconButton({ icon, onPress, accessibilityLabel, size = 48, disabled = false }: IconButtonProps) {
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.base, { width: size, height: size, borderRadius: size / 2 }]}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      style={[styles.base, { width: size, height: size, borderRadius: size / 2, opacity: disabled ? 0.4 : 1 }]}
     >
       <AppIcon name={icon} size={size * 0.42} color={colors.textPrimary} />
     </PressableScale>
