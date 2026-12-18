@@ -39,6 +39,7 @@ export function LiveRouteMap({ points, style }: LiveRouteMapProps) {
       <MapView
         ref={mapRef}
         style={StyleSheet.absoluteFill}
+        userInterfaceStyle="dark"
         showsUserLocation
         followsUserLocation={points.length === 0}
         initialRegion={
@@ -49,7 +50,6 @@ export function LiveRouteMap({ points, style }: LiveRouteMapProps) {
         showsCompass={false}
         showsPointsOfInterests={false}
         pitchEnabled={false}
-        userInterfaceStyle="light"
       >
         {segments.map((segment, index) =>
           segment.length >= 2 ? (

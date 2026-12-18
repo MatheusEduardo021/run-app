@@ -47,6 +47,7 @@ export function RouteMap({ points, style, interactive = false, edgePadding = 48,
       <MapView
         ref={mapRef}
         style={StyleSheet.absoluteFill}
+        userInterfaceStyle="dark"
         initialRegion={initialRegion}
         onMapReady={handleMapReady}
         scrollEnabled={interactive}
@@ -55,7 +56,6 @@ export function RouteMap({ points, style, interactive = false, edgePadding = 48,
         pitchEnabled={false}
         showsCompass={false}
         showsPointsOfInterests={false}
-        userInterfaceStyle="light"
       >
         {segments.map((segment, index) =>
           segment.length >= 2 ? (

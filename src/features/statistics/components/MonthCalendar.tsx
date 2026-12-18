@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   },
   daySelected: {
     borderWidth: 3,
-    borderColor: colors.brandDeep,
+    borderColor: colors.textPrimary,
   },
   dayToday: {
     borderWidth: 2,
