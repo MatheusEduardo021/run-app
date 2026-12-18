@@ -1,14 +1,15 @@
-//! API do Pace: cadastro e login (senha, Google, Apple).
+//! API do Pace: cadastro e login (senha, Google, Apple) e metas coletivas entre amigos.
 
 pub mod auth;
 pub mod db;
 pub mod error;
+pub mod groups;
 pub mod social;
 
 use std::sync::Arc;
 
 use axum::{
-    routing::{get, post},
+    routing::{delete, get, post},
     Router,
 };
 use sqlx::SqlitePool;
@@ -30,6 +31,12 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/google", post(auth::google))
         .route("/auth/apple", post(auth::apple))
         .route("/auth/me", get(auth::me))
+        .route("/groups", get(groups::list).post(groups::create))
+        .route("/groups/join", post(groups::join))
+        .route("/groups/{id}", get(groups::progress))
+        .route("/groups/{id}/membership", delete(groups::leave))
+        .route("/runs", post(groups::upload_runs).delete(groups::delete_all_runs))
+        .route("/runs/{started_at_ms}", delete(groups::delete_run))
         .layer(CorsLayer::permissive())
         .layer(TraceLayer::new_for_http())
         .with_state(state)

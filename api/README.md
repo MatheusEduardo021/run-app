@@ -1,6 +1,6 @@
 # Pace API (Rust)
 
-API de cadastro e login por e-mail/senha, **Google** e **Apple** ("Entrar com a Apple" / iCloud). Feita com **axum**, **SQLite** (via sqlx), senhas com **Argon2id** e tokens **JWT** (HS256, validade de 7 dias).
+API de cadastro e login por e-mail/senha, **Google** e **Apple** ("Entrar com a Apple" / iCloud), e de **metas em grupo** entre amigos. Feita com **axum**, **SQLite** (via sqlx), senhas com **Argon2id** e tokens **JWT** (HS256, validade de 7 dias).
 
 ## Rodar
 
@@ -38,6 +38,24 @@ Erros sempre vêm como `{ "error": "mensagem" }`.
 | `POST /auth/google` | `{ "id_token" }` (do Google Sign-In) | `200` igual ao login · `401` token inválido · `503` Google não configurado |
 | `POST /auth/apple` | `{ "identity_token", "name"? }` (do Sign in with Apple) | `200` igual ao login · `401` token inválido |
 | `GET /auth/me` | header `Authorization: Bearer <token>` | `200` `{ id, email, name, created_at }` · `401` |
+
+### Metas em grupo
+
+Todas as rotas abaixo exigem `Authorization: Bearer <token>`.
+
+| Método e rota | Corpo | Resposta |
+|---|---|---|
+| `POST /groups` | `{ name, period: "week"\|"month", target_kind: "distance"\|"runs", target_value, display_name }` | `201` meta com `invite_code` (quem cria já entra) |
+| `POST /groups/join` | `{ code, display_name }` | `200` meta · `400` código não encontrado · `409` meta cheia (5 pessoas) |
+| `GET /groups` | — | metas de que participo |
+| `GET /groups/{id}?date=AAAA-MM-DD` | — | progresso do período que contém `date`: total, por membro e últimas corridas · `404` se não for membro |
+| `DELETE /groups/{id}/membership` | — | `204` sai da meta (a última pessoa a sair apaga a meta) |
+| `POST /runs` | `{ runs: [{ started_at_ms, local_date, distance_m, duration_ms }] }` | `200` `{ accepted }`. Reenviar não duplica |
+| `DELETE /runs/{started_at_ms}` · `DELETE /runs` | — | `204` apaga uma corrida ou todas |
+
+Regras: a meta é "juntos" (a soma de todos precisa bater o alvo). Semana vai de domingo a sábado.
+O período é calculado com a data local que o app envia, então cada um conta no seu fuso.
+Só contam corridas feitas depois de a pessoa entrar na meta. A API recebe só o resumo da corrida, nunca o percurso.
 
 ### Login com Google/Apple
 
