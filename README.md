@@ -7,7 +7,7 @@ Registra corridas pelo GPS, desenha o percurso no mapa, gera uma imagem PNG do r
 
 1. Instale o **Expo Go** pela App Store e entre na sua conta Expo.
 2. No PC, faça login uma vez: `npx expo login` (mesma conta do Expo Go).
-3. Na pasta do projeto: `npx expo start`
+3. Na pasta do app: `cd mobile` e depois `npx expo start`
 4. Leia o QR code com a câmera do iPhone (PC e iPhone no mesmo Wi‑Fi).
 
 Se a rede bloquear a conexão, use `npx expo start --tunnel`.
@@ -15,7 +15,17 @@ Se a rede bloquear a conexão, use `npx expo start --tunnel`.
 Todas as bibliotecas usadas existem dentro do Expo Go, então **não é preciso um development build** para testar.
 No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os textos do Run! (em `app.json`) aparecem no build instalável.
 
-## Comandos úteis
+## Estrutura do repositório
+
+| Pasta | O que tem |
+|---|---|
+| `mobile/` | o app Expo / React Native |
+| `api/` | API em Rust: login (e-mail/senha, Google e Apple) e metas em grupo (veja [api/README.md](api/README.md)) |
+
+Para entrar no app, a API precisa estar rodando (`cd api` e `cargo run`). O app procura a API no mesmo IP do PC do `expo start`, porta 3000.
+O login com a Apple funciona no Expo Go; o login com Google precisa de um development build (veja o README da API).
+
+## Comandos úteis (dentro de `mobile/`)
 
 | Comando | Para quê |
 |---|---|
@@ -25,10 +35,10 @@ No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os text
 | `npx expo-doctor` | diagnostica dependências e configuração |
 | `npx expo install <pacote>` | instala bibliotecas na versão compatível com o SDK |
 
-## Arquitetura
+## Arquitetura do app
 
 ```
-src/
+mobile/src/
 ├── app/                 Rotas (Expo Router). Cada arquivo é uma tela; telas são "finas".
 │   ├── _layout.tsx      Banco (SQLiteProvider) + perfil + proteção de rotas (onboarding)
 │   ├── (tabs)/          Início, Progresso, Histórico, Perfil (barra inferior)
