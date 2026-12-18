@@ -1,0 +1,7 @@
+# Rust
+api/target/
+api/*.db
+api/*.db-*
+api/.env
+
+.DS_Store
