@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { AppIcon, AppText, BrandLogo, Button, Screen } from '@/components/ui';
+import { IS_SIDELOAD_BUILD } from '@/constants/app';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { EmailPasswordForm } from '@/features/auth/components/EmailPasswordForm';
 import { SocialSignInButtons } from '@/features/auth/components/SocialSignInButtons';
 import { useServerWaking } from '@/hooks/useServerWaking';
+import { getGoogleSignInAvailability } from '@/services/auth/googleSignIn';
 import { wakeServer } from '@/services/api/apiClient';
 import { colors, radius, spacing } from '@/theme';
 
@@ -59,6 +61,8 @@ export default function LoginScreen() {
   };
 
   const isRegister = mode === 'register';
+  // No build sem assinatura paga não há Apple; sem Google configurado, sobra só o e-mail.
+  const showSocial = !IS_SIDELOAD_BUILD || getGoogleSignInAvailability().available;
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -69,7 +73,9 @@ export default function LoginScreen() {
             {isRegister ? 'Criar conta' : 'Entrar'}
           </AppText>
           <AppText variant="body" color={colors.textSecondary} align="center">
-            Use sua conta Apple (iCloud), Google ou e-mail. Suas corridas continuam salvas neste aparelho.
+            {IS_SIDELOAD_BUILD
+              ? 'Use seu e-mail e uma senha. Suas corridas continuam salvas neste aparelho.'
+              : 'Use sua conta Apple (iCloud), Google ou e-mail. Suas corridas continuam salvas neste aparelho.'}
           </AppText>
         </View>
 
@@ -91,20 +97,24 @@ export default function LoginScreen() {
           </View>
         ) : null}
 
-        <SocialSignInButtons
-          busyProvider={busyProvider}
-          disabled={busyProvider !== null}
-          onApple={() => void runSocial('apple')}
-          onGoogle={() => void runSocial('google')}
-        />
+        {showSocial ? (
+          <>
+            <SocialSignInButtons
+              busyProvider={busyProvider}
+              disabled={busyProvider !== null}
+              onApple={() => void runSocial('apple')}
+              onGoogle={() => void runSocial('google')}
+            />
 
-        <View style={styles.divider}>
-          <View style={styles.line} />
-          <AppText variant="caption" color={colors.textMuted}>
-            ou com e-mail
-          </AppText>
-          <View style={styles.line} />
-        </View>
+            <View style={styles.divider}>
+              <View style={styles.line} />
+              <AppText variant="caption" color={colors.textMuted}>
+                ou com e-mail
+              </AppText>
+              <View style={styles.line} />
+            </View>
+          </>
+        ) : null}
 
         <EmailPasswordForm key={mode} mode={mode} disabled={busyProvider !== null} onSubmit={handleEmailSubmit} />
 

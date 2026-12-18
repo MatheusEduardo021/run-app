@@ -17,5 +17,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme: `com.googleusercontent.apps.${id}` }]);
   }
 
-  return { ...config, name: config.name ?? 'Run!', slug: config.slug ?? 'pace', plugins };
+  // Build para o Sideloadly (Apple ID gratuito): a Apple não libera o "Entrar com a Apple" para contas grátis.
+  const ios =
+    process.env.EXPO_PUBLIC_SIDELOAD_BUILD === '1' ? { ...config.ios, usesAppleSignIn: false } : config.ios;
+
+  return { ...config, name: config.name ?? 'Run!', slug: config.slug ?? 'pace', ios, plugins };
 };

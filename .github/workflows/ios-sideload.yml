@@ -1,0 +1,80 @@
+# Gera o app do iPhone SEM assinatura e publica o .ipa num Release do GitHub.
+# Depois é só baixar o .ipa e instalar no iPhone com o Sideloadly (Apple ID gratuito).
+#
+# Como usar: aba Actions > "iPhone (Sideloadly)" > Run workflow.
+name: iPhone (Sideloadly)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: Endereço da API publicada
+        default: https://pace-api-q7r8.onrender.com
+        required: true
+
+permissions:
+  contents: write # para criar o Release
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      # Variáveis EXPO_PUBLIC_* entram no app na hora de empacotar o JavaScript.
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+      EXPO_PUBLIC_SIDELOAD_BUILD: "1"
+      EXPO_NO_TELEMETRY: "1"
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - name: Gerar o projeto iOS (prebuild)
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Compilar sem assinatura
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 200
+
+      - name: Montar o .ipa
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Run.ipa Payload
+          ls -lh Run.ipa
+
+      - name: Publicar no Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ios-${{ github.run_number }}"
+          gh release create "$TAG" Run.ipa \
+            --title "Run! para iPhone (build ${{ github.run_number }})" \
+            --notes "Instale com o Sideloadly usando seu Apple ID. O app vale por 7 dias; depois, reinstale este mesmo arquivo. API: ${{ inputs.api_url }}"

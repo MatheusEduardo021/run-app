@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button } from '@/components/ui';
+import { IS_SIDELOAD_BUILD } from '@/constants/app';
 import { isAppleSignInAvailable } from '@/services/auth/appleSignIn';
 import { getGoogleSignInAvailability } from '@/services/auth/googleSignIn';
 import { colors, radius, spacing } from '@/theme';
@@ -23,6 +24,7 @@ export function SocialSignInButtons({ disabled, busyProvider, onApple, onGoogle 
   const google = getGoogleSignInAvailability();
 
   useEffect(() => {
+    if (IS_SIDELOAD_BUILD) return;
     isAppleSignInAvailable()
       .then(setAppleAvailable)
       .catch(() => setAppleAvailable(false));
@@ -50,11 +52,12 @@ export function SocialSignInButtons({ disabled, busyProvider, onApple, onGoogle 
           loading={busyProvider === 'google'}
           disabled={disabled}
         />
-      ) : (
+      ) : __DEV__ ? (
+        // O motivo só interessa a quem está desenvolvendo; no app instalado o botão simplesmente some.
         <AppText variant="caption" color={colors.textMuted} align="center">
           {google.reason}
         </AppText>
-      )}
+      ) : null}
     </View>
   );
 }

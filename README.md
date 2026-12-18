@@ -15,6 +15,14 @@ Se a rede bloquear a conexão, use `npx expo start --tunnel`.
 Todas as bibliotecas usadas existem dentro do Expo Go, então **não é preciso um development build** para testar.
 No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os textos do Run! (em `app.json`) aparecem no build instalável.
 
+## Instalar no iPhone sem o Expo Go (grátis)
+
+1. No GitHub: aba **Actions** > **iPhone (Sideloadly)** > **Run workflow**. Em uns 30 minutos sai um Release com o `Run.ipa`.
+2. Baixe o `Run.ipa` e instale com o [Sideloadly](https://sideloadly.io) usando seu Apple ID (iPhone no cabo).
+3. No iPhone: ligue o Modo de Desenvolvedor e confie no seu Apple ID em Ajustes > Geral > VPN e Gerenciamento de Dispositivos.
+
+Com Apple ID gratuito o app vale por 7 dias (depois é só reinstalar o mesmo arquivo; os dados ficam) e o "Entrar com a Apple" fica escondido.
+
 ## Estrutura do repositório
 
 | Pasta | O que tem |
