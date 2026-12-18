@@ -13,7 +13,7 @@ type CheckState = 'done' | 'pending' | 'failed';
 export function ReadinessPanel({ step }: { step: ReadinessStep }) {
   const services: CheckState = step.kind === 'services-disabled' ? 'failed' : step.kind === 'checking' ? 'pending' : 'done';
   const permission: CheckState =
-    step.kind === 'permission-denied' || step.kind === 'permission-needed'
+    step.kind === 'permission-denied'
       ? 'failed'
       : step.kind === 'acquiring-signal' || step.kind === 'ready'
         ? 'done'

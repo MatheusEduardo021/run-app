@@ -8,6 +8,8 @@ import { colors, spacing } from '@/theme';
 export type BarDatum = {
   key: string;
   label: string;
+  /** Descrição completa usada na legenda, ex.: "qui., 17/12". */
+  description: string;
   value: number;
 };
 
@@ -41,7 +43,7 @@ export function BarChart({ data, height = 160, selectedKey, formatValue, labelEv
   return (
     <View style={styles.container}>
       <AppText variant="caption" color={colors.textSecondary} style={styles.caption}>
-        {selected ? `${selected.label}: ${formatValue(selected.value)}` : `Maior valor: ${formatValue(maxValue)}`}
+        {selected ? `${selected.description}: ${formatValue(selected.value)}` : `Maior valor: ${formatValue(maxValue)}`}
       </AppText>
       <View style={{ height }} onLayout={handleLayout}>
         {width > 0 ? (

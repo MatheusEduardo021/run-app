@@ -55,6 +55,7 @@ export default function ProgressScreen() {
       stats.days.map((day) => ({
         key: day.key,
         label: period === 'week' ? formatWeekdayInitial(day.dayStart) : String(new Date(day.dayStart).getDate()),
+        description: formatShortDate(day.dayStart).slice(0, 5),
         value: day.distanceMeters,
       })),
     [stats.days, period],
