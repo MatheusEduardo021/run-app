@@ -47,4 +47,8 @@ export function computeGoalProgress(goal: WeeklyGoal, weekActivities: ActivitySu
 export const formatGoalDistance = (meters: number) =>
   `${(meters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`;
 
+/** "06:45" */
+export const formatReminderTime = (hour: number, minute: number) =>
+  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
 export const runsLabel = (count: number) => (count === 1 ? '1 corrida' : `${count} corridas`);

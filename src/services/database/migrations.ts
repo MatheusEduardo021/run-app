@@ -61,6 +61,10 @@ const MIGRATIONS: readonly string[] = [
     updated_at INTEGER NOT NULL
   );
   `,
+  // Versão 3: minuto do lembrete (horário personalizado, ex.: 06:45).
+  `
+  ALTER TABLE weekly_goal ADD COLUMN reminder_minute INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 type UserVersionRow = { user_version: number };

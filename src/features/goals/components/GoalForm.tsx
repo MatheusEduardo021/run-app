@@ -1,15 +1,29 @@
 import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { AppIcon, AppText, Button, Card, SegmentedControl, Stepper } from '@/components/ui';
+import { AppIcon, AppText, Button, Card, SegmentedControl, Stepper, TimePicker } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 import type { WeeklyGoal } from '@/types/goal';
-import { formatGoalDistance, runsLabel } from '../goalProgress';
+import { formatGoalDistance, formatReminderTime, runsLabel } from '../goalProgress';
 
-const REMINDER_HOURS = ['7', '12', '18', '20'] as const;
-type ReminderHour = (typeof REMINDER_HOURS)[number];
+/** Atalhos de horário (hora cheia) + "Outro", que abre o seletor de horário. */
+const PRESET_HOURS = ['7', '12', '18', '20'] as const;
+type ReminderOption = (typeof PRESET_HOURS)[number] | 'custom';
+const REMINDER_OPTIONS: { value: ReminderOption; label: string }[] = [
+  ...PRESET_HOURS.map((hour) => ({ value: hour, label: `${hour}h` })),
+  { value: 'custom', label: 'Outro' },
+];
 
-const DEFAULT_GOAL: WeeklyGoal = { runsPerWeek: 3, minDistanceMeters: 5000, remindersEnabled: true, reminderHour: 18 };
+const DEFAULT_GOAL: WeeklyGoal = {
+  runsPerWeek: 3,
+  minDistanceMeters: 5000,
+  remindersEnabled: true,
+  reminderHour: 18,
+  reminderMinute: 0,
+};
+
+const presetFor = (hour: number, minute: number): ReminderOption =>
+  (minute === 0 && PRESET_HOURS.find((preset) => Number(preset) === hour)) || 'custom';
 
 type GoalFormProps = {
   initialGoal: WeeklyGoal | null;
@@ -24,12 +38,22 @@ export function GoalForm({ initialGoal, isSaving, onSave, onRemove }: GoalFormPr
   const [runsPerWeek, setRunsPerWeek] = useState(start.runsPerWeek);
   const [minKm, setMinKm] = useState(start.minDistanceMeters / 1000);
   const [remindersEnabled, setRemindersEnabled] = useState(start.remindersEnabled);
-  const [reminderHour, setReminderHour] = useState<ReminderHour>(
-    REMINDER_HOURS.find((hour) => Number(hour) === start.reminderHour) ?? '18',
-  );
+  const [time, setTime] = useState({ hour: start.reminderHour, minute: start.reminderMinute });
+  const [option, setOption] = useState<ReminderOption>(() => presetFor(start.reminderHour, start.reminderMinute));
+
+  const chooseOption = (next: ReminderOption) => {
+    setOption(next);
+    if (next !== 'custom') setTime({ hour: Number(next), minute: 0 });
+  };
 
   const save = () =>
-    onSave({ runsPerWeek, minDistanceMeters: Math.round(minKm * 1000), remindersEnabled, reminderHour: Number(reminderHour) });
+    onSave({
+      runsPerWeek,
+      minDistanceMeters: Math.round(minKm * 1000),
+      remindersEnabled,
+      reminderHour: time.hour,
+      reminderMinute: time.minute,
+    });
 
   return (
     <View style={styles.container}>
@@ -81,13 +105,12 @@ export function GoalForm({ initialGoal, isSaving, onSave, onRemove }: GoalFormPr
         {remindersEnabled ? (
           <>
             <AppText variant="caption" color={colors.textSecondary}>
-              Um aviso por dia neste horário até a meta da semana ser batida.
+              Um aviso por dia às {formatReminderTime(time.hour, time.minute)} até a meta da semana ser batida.
             </AppText>
-            <SegmentedControl
-              options={REMINDER_HOURS.map((hour) => ({ value: hour, label: `${hour}h` }))}
-              value={reminderHour}
-              onChange={setReminderHour}
-            />
+            <SegmentedControl options={REMINDER_OPTIONS} value={option} onChange={chooseOption} />
+            {option === 'custom' ? (
+              <TimePicker hour={time.hour} minute={time.minute} onChange={(hour, minute) => setTime({ hour, minute })} />
+            ) : null}
           </>
         ) : null}
       </Card>

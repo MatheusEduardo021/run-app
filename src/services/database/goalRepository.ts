@@ -9,11 +9,12 @@ type GoalRow = {
   min_distance_m: number;
   reminders_enabled: number;
   reminder_hour: number;
+  reminder_minute: number;
 };
 
 export async function getWeeklyGoal(db: SQLiteDatabase): Promise<WeeklyGoal | null> {
   const row = await db.getFirstAsync<GoalRow>(
-    'SELECT runs_per_week, min_distance_m, reminders_enabled, reminder_hour FROM weekly_goal WHERE id = 1',
+    'SELECT runs_per_week, min_distance_m, reminders_enabled, reminder_hour, reminder_minute FROM weekly_goal WHERE id = 1',
   );
   if (!row) return null;
   return {
@@ -21,24 +22,27 @@ export async function getWeeklyGoal(db: SQLiteDatabase): Promise<WeeklyGoal | nu
     minDistanceMeters: row.min_distance_m,
     remindersEnabled: row.reminders_enabled === 1,
     reminderHour: row.reminder_hour,
+    reminderMinute: row.reminder_minute,
   };
 }
 
 /** Cria ou atualiza a meta (UPSERT). */
 export async function saveWeeklyGoal(db: SQLiteDatabase, goal: WeeklyGoal): Promise<void> {
   await db.runAsync(
-    `INSERT INTO weekly_goal (id, runs_per_week, min_distance_m, reminders_enabled, reminder_hour, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?)
+    `INSERT INTO weekly_goal (id, runs_per_week, min_distance_m, reminders_enabled, reminder_hour, reminder_minute, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        runs_per_week = excluded.runs_per_week,
        min_distance_m = excluded.min_distance_m,
        reminders_enabled = excluded.reminders_enabled,
        reminder_hour = excluded.reminder_hour,
+       reminder_minute = excluded.reminder_minute,
        updated_at = excluded.updated_at`,
     goal.runsPerWeek,
     goal.minDistanceMeters,
     goal.remindersEnabled ? 1 : 0,
     goal.reminderHour,
+    goal.reminderMinute,
     Date.now(),
   );
 }

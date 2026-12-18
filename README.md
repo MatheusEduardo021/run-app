@@ -80,7 +80,7 @@ quantas corridas por semana e a distância mínima de cada uma (ex.: 3 corridas 
 
 - **Corrida válida:** atingiu a distância mínima.
 - **Bônus:** o que passar da distância mínima vira "km bônus"; corridas válidas além da meta são "corridas bônus".
-- **Avisos (notificações locais, sem servidor):** lembrete diário no horário escolhido até a meta da semana ser batida,
+- **Avisos (notificações locais, sem servidor):** lembrete diário no horário escolhido (atalhos 7h/12h/18h/20h ou "Outro" com a roleta de horário do iOS) até a meta da semana ser batida,
   e um aviso logo após salvar uma corrida válida / ao bater a meta. Funcionam no Expo Go.
 
 ## Roteiro de testes no iPhone

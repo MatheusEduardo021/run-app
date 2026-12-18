@@ -60,7 +60,8 @@
         {
           "color": "#45EE48"
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "pace",
     "experiments": {

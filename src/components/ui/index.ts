@@ -14,3 +14,4 @@ export { SectionHeader } from './SectionHeader';
 export { SegmentedControl } from './SegmentedControl';
 export { StatChip } from './StatChip';
 export { Stepper } from './Stepper';
+export { TimePicker } from './TimePicker';

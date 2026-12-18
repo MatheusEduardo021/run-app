@@ -31,7 +31,7 @@ function buildReminders(goal: WeeklyGoal, progress: GoalProgress, ranToday: bool
   for (let offset = 0; offset < REMINDER_DAYS_AHEAD; offset++) {
     const day = addDays(startOfDay(now), offset);
     const date = new Date(day);
-    date.setHours(goal.reminderHour, 0, 0, 0);
+    date.setHours(goal.reminderHour, goal.reminderMinute, 0, 0);
     if (date.getTime() <= now) continue;
 
     if (startOfWeek(day) === thisWeek) {

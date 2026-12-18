@@ -8,6 +8,7 @@ export type WeeklyGoal = {
   minDistanceMeters: number;
   /** Lembretes no horário escolhido até a meta da semana ser batida. */
   remindersEnabled: boolean;
-  /** Hora do lembrete (0 a 23). */
+  /** Horário do lembrete: hora (0 a 23) e minuto (0 a 59). */
   reminderHour: number;
+  reminderMinute: number;
 };
