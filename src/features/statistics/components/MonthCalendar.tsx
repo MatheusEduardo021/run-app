@@ -98,10 +98,10 @@ const styles = StyleSheet.create({
   },
   daySelected: {
     borderWidth: 3,
-    borderColor: colors.accent,
+    borderColor: colors.brandNavy,
   },
   dayToday: {
     borderWidth: 2,
-    borderColor: colors.primary,
+    borderColor: colors.primaryDark,
   },
 });

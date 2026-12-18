@@ -91,7 +91,7 @@ export default function ProfileScreen() {
 function PrivacyItem({ icon, text }: { icon: ComponentProps<typeof Ionicons>['name']; text: string }) {
   return (
     <View style={styles.privacyItem}>
-      <Ionicons name={icon} size={18} color={colors.primary} />
+      <Ionicons name={icon} size={18} color={colors.primaryDark} />
       <AppText variant="body" color={colors.textSecondary} style={styles.privacyText}>
         {text}
       </AppText>

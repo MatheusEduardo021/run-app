@@ -23,7 +23,7 @@ export function Avatar({ uri, name, size = 48 }: AvatarProps) {
   const initial = name.trim().charAt(0).toUpperCase() || '?';
   return (
     <View style={[styles.placeholder, dimension]}>
-      <AppText variant="heading" color={colors.primary} style={{ fontSize: size * 0.42 }}>
+      <AppText variant="heading" color={colors.primaryDark} style={{ fontSize: size * 0.42 }}>
         {initial}
       </AppText>
     </View>

@@ -46,7 +46,7 @@ function CheckRow({ state, title, detail }: { state: CheckState; title: string; 
     <View style={styles.row}>
       <View style={styles.icon}>
         {state === 'pending' ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryDark} />
         ) : (
           <Ionicons name={ICONS[state].name} size={26} color={ICONS[state].color} />
         )}

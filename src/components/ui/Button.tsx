@@ -21,9 +21,9 @@ type ButtonProps = {
 
 const variantColors: Record<ButtonVariant, { background: string; text: string }> = {
   primary: { background: colors.primary, text: colors.textOnPrimary },
-  secondary: { background: colors.primarySoft, text: colors.primary },
-  danger: { background: colors.danger, text: colors.textOnPrimary },
-  ghost: { background: 'transparent', text: colors.primary },
+  secondary: { background: colors.primarySoft, text: colors.primaryDark },
+  danger: { background: colors.danger, text: colors.textOnDark },
+  ghost: { background: 'transparent', text: colors.primaryDark },
 };
 
 /** Botão padrão do app, em formato de pílula, com variantes de cor. */

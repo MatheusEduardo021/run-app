@@ -11,7 +11,7 @@ import { colors, spacing } from '@/theme';
 export function NoRouteMap({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.container, style]}>
-      <Ionicons name="map-outline" size={32} color={colors.primary} />
+      <Ionicons name="map-outline" size={32} color={colors.primaryDark} />
       <AppText variant="bodyStrong" align="center">
         Percurso indisponível
       </AppText>

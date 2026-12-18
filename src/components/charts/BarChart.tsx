@@ -68,7 +68,7 @@ export function BarChart({ data, height = 160, selectedKey, formatValue, labelEv
                       width={barWidth}
                       height={barHeight}
                       rx={barWidth / 2}
-                      fill={isSelected ? colors.accentDark : colors.primary}
+                      fill={isSelected ? colors.brandNavy : colors.primary}
                     />
                   ) : null}
                 </G>

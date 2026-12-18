@@ -21,7 +21,7 @@ export function ActivityListItem({ activity, onPress }: ActivityListItemProps) {
       accessibilityLabel={`Corrida de ${formatDistanceKm(activity.distanceMeters)} quilômetros em ${formatShortDate(activity.startedAt)}`}
     >
       <View style={styles.iconCircle}>
-        <Ionicons name="walk" size={22} color={colors.primary} />
+        <Ionicons name="walk" size={22} color={colors.primaryDark} />
       </View>
       <View style={styles.body}>
         <AppText variant="subheading">{formatDistanceKm(activity.distanceMeters)} km</AppText>

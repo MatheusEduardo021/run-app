@@ -21,7 +21,7 @@ export function RouteMarker({ coordinate, kind }: RouteMarkerProps) {
       tracksViewChanges={false}
     >
       <View style={[styles.marker, { backgroundColor: isStart ? colors.routeStart : colors.routeEnd }]}>
-        <Ionicons name={isStart ? 'play' : 'flag'} size={12} color={colors.textOnPrimary} />
+        <Ionicons name={isStart ? 'play' : 'flag'} size={12} color={colors.textOnDark} />
       </View>
     </Marker>
   );

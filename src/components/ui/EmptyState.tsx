@@ -20,7 +20,7 @@ export function EmptyState({ icon, title, message }: EmptyStateProps) {
   return (
     <Card style={styles.card}>
       <View style={styles.iconCircle}>
-        <Ionicons name={icon} size={26} color={colors.primary} />
+        <Ionicons name={icon} size={26} color={colors.primaryDark} />
       </View>
       <AppText variant="subheading" align="center">
         {title}

@@ -31,7 +31,7 @@ export function ActivityReportView({ activityId, title, showBack, renderFooter }
       <ScreenHeader title={title} showBack={showBack} />
 
       {isLoading && !activity ? (
-        <ActivityIndicator color={colors.primary} style={styles.loading} />
+        <ActivityIndicator color={colors.primaryDark} style={styles.loading} />
       ) : error || !activity ? (
         <EmptyState
           icon="alert-circle-outline"

@@ -21,7 +21,7 @@ export function MetricCard({ icon, label, value, unit, hint, style }: MetricCard
     <Card style={[styles.card, style]}>
       <View style={styles.header}>
         <View style={styles.iconCircle}>
-          <Ionicons name={icon} size={15} color={colors.primary} />
+          <Ionicons name={icon} size={15} color={colors.primaryDark} />
         </View>
         <AppText variant="caption" color={colors.textSecondary} numberOfLines={1} style={styles.label}>
           {label}

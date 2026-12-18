@@ -26,7 +26,7 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
         const isToday = isSameDay(day.dayStart, today);
         const isSelected = selectedKey ? day.key === selectedKey : isToday;
         const hasActivity = day.activityCount > 0;
-        const foreground = isSelected ? colors.textOnPrimary : colors.textPrimary;
+        const foreground = isSelected ? colors.textOnDark : colors.textPrimary;
 
         return (
           <PressableScale
@@ -36,7 +36,7 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
             style={[styles.day, isSelected && styles.daySelected]}
             accessibilityLabel={`Dia ${new Date(day.dayStart).getDate()}${hasActivity ? ', com corrida' : ''}`}
           >
-            <AppText variant="caption" color={isSelected ? colors.primarySoft : colors.textSecondary}>
+            <AppText variant="caption" color={isSelected ? colors.textOnPrimary : colors.textSecondary}>
               {formatWeekdayInitial(day.dayStart)}
             </AppText>
             <View style={[styles.dateCircle, isSelected && styles.dateCircleSelected]}>
@@ -44,7 +44,7 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
                 {new Date(day.dayStart).getDate()}
               </AppText>
             </View>
-            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.accent : colors.accentDark }]} />
+            <View style={[styles.dot, hasActivity && { backgroundColor: isSelected ? colors.brandNavy : colors.primaryDark }]} />
           </PressableScale>
         );
       })}
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   daySelected: {
-    backgroundColor: colors.brandNavy,
+    backgroundColor: colors.primary,
   },
   dateCircle: {
     width: 34,
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
   },
   dateCircleSelected: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.brandNavy,
   },
   dot: {
     width: 6,
