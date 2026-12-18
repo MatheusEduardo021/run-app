@@ -1,0 +1,104 @@
+# PACE
+
+Aplicativo pessoal de corrida para iPhone, feito com **Expo SDK 58**, **React Native**, **TypeScript** e **Expo Router**.
+Registra corridas pelo GPS, desenha o percurso no mapa, gera uma imagem PNG do resumo e guarda tudo localmente (SQLite).
+
+## Como rodar no iPhone (Expo Go)
+
+1. Instale o **Expo Go** pela App Store e entre na sua conta Expo.
+2. No PC, faça login uma vez: `npx expo login` (mesma conta do Expo Go).
+3. Na pasta do projeto: `npx expo start`
+4. Leia o QR code com a câmera do iPhone (PC e iPhone no mesmo Wi‑Fi).
+
+Se a rede bloquear a conexão, use `npx expo start --tunnel`.
+
+Todas as bibliotecas usadas existem dentro do Expo Go, então **não é preciso um development build** para testar.
+No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os textos do PACE (em `app.json`) aparecem no build instalável.
+
+## Comandos úteis
+
+| Comando | Para quê |
+|---|---|
+| `npm start` | inicia o servidor de desenvolvimento |
+| `npm run typecheck` | confere os tipos do TypeScript |
+| `npm run lint` | confere padrões de código (ESLint) |
+| `npx expo-doctor` | diagnostica dependências e configuração |
+| `npx expo install <pacote>` | instala bibliotecas na versão compatível com o SDK |
+
+## Arquitetura
+
+```
+src/
+├── app/                 Rotas (Expo Router). Cada arquivo é uma tela; telas são "finas".
+│   ├── _layout.tsx      Banco (SQLiteProvider) + perfil + proteção de rotas (onboarding)
+│   ├── (tabs)/          Início, Progresso, Histórico, Perfil (barra inferior)
+│   ├── onboarding/      Primeiro acesso
+│   ├── activity/        prepare (GPS/permissões) → running → summary
+│   ├── history/[id]     Detalhes de uma corrida
+│   └── profile/edit     Edição do perfil
+├── features/            Lógica + componentes de cada funcionalidade
+│   ├── profile/         ProfileProvider (Context), formulário, validação, seletor de avatar
+│   ├── running/         trackingEngine (funções puras), useActivityTracker, useLocationReadiness
+│   ├── activity-report/ Cartão do percurso (vira PNG), estatísticas, salvar/compartilhar
+│   ├── history/         Hooks de leitura das corridas
+│   └── statistics/      Agregação por dia/semana/mês, calendário, faixa semanal
+├── components/          Peças visuais reutilizáveis (ui, cards, charts, maps)
+├── services/            Acesso ao "mundo externo": GPS, SQLite, arquivos, galeria/compartilhar
+├── hooks/               Hooks genéricos (useFocusedQuery, useToday)
+├── utils/               Funções puras: Haversine, formatação, datas, energia
+├── constants/           Parâmetros do GPS, tabela de METs, nomes
+├── types/               Tipos do domínio (TrackPoint, ActivitySummary...)
+└── theme/               Cores, espaçamentos, tipografia, sombras
+```
+
+Regra principal: **telas não falam direto com bibliotecas nativas nem com SQL**. Elas usam hooks de `features/`,
+que usam `services/` e funções puras de `utils/`.
+
+### Banco de dados (SQLite)
+
+- `profile`: uma linha (id = 1) com nickname, avatar e peso opcional.
+- `activities`: uma linha por corrida (datas, duração, distância, velocidades, energia).
+- `activity_points`: pontos GPS de cada corrida (`activity_id` → `activities.id`, `ON DELETE CASCADE`),
+  com `segment` para separar os trechos entre pausas.
+- Migrações versionadas por `PRAGMA user_version` em `services/database/migrations.ts`.
+
+### GPS e filtros (`features/running/trackingEngine.ts`)
+
+- Leituras com precisão pior que 25 m são descartadas.
+- Saltos acima de 12 m/s (~43 km/h) são descartados.
+- Deslocamentos menores que `max(3 m, metade do erro)` são tratados como oscilação; como a distância é medida
+  a partir do último ponto aceito, passos reais pequenos não se perdem.
+- Velocidade atual: média móvel exponencial da velocidade do GPS; cai a zero se não houver leituras por 6 s.
+- Velocidade máxima: só após 20 s e com precisão ≤ 20 m.
+- Energia: `MET × peso × horas` (Compendium of Physical Activities). **Sempre uma estimativa.**
+- Privacidade: localização só durante a corrida, com o app aberto (tela mantida acesa), nada sai do aparelho.
+
+## Roteiro de testes no iPhone
+
+1. Primeiro acesso: criar perfil com e sem avatar; fechar e abrir o app (deve ir direto para a Home).
+2. GO!: negar a permissão e ver a orientação; permitir e aguardar o sinal ficar verde.
+3. Correr/caminhar ao ar livre por alguns minutos; conferir distância e velocidade.
+4. PAUSAR, andar um pouco, CONTINUAR: o mapa não deve ligar os dois trechos com uma reta e o tempo pausado não conta.
+5. FINALIZAR: conferir o resumo, o enquadramento do mapa e os marcadores de início/chegada.
+6. SALVAR IMAGEM (permissão de Fotos) e COMPARTILHAR (menu nativo).
+7. Fechar o app totalmente, reabrir e conferir Histórico, detalhes e Progresso.
+8. Apagar histórico no Perfil (com confirmação).
+
+## Instalar o PACE no iPhone (EAS Build)
+
+O Windows não compila apps iOS; o build é feito nos servidores da Expo (EAS). Requisitos:
+
+- **Apple Developer Program** (US$ 99/ano). Com Apple ID gratuito não é possível instalar builds próprios via EAS.
+- Conta Expo (a mesma do `npx expo login`).
+
+Passo a passo:
+
+1. `npm install -g eas-cli` e `eas login`
+2. `eas build:configure` (vincula o projeto à sua conta; o `eas.json` já está pronto)
+3. Registrar o iPhone: `eas device:create` → abra o link no iPhone e instale o perfil.
+4. Gerar o build interno: `eas build --platform ios --profile preview`
+   - O EAS pede login na conta Apple e cria certificados e o provisioning profile automaticamente.
+5. Ao terminar, abra o link/QR code do build no iPhone e instale.
+6. No iPhone (iOS 16+), ative **Ajustes > Privacidade e Segurança > Modo de Desenvolvedor** se for solicitado.
+
+O perfil `production` serve para publicar via TestFlight/App Store (`eas build -p ios --profile production` e `eas submit -p ios`).
