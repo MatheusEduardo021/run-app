@@ -34,7 +34,7 @@ export function ActivityReportView({ activityId, title, showBack, renderFooter }
         <ActivityIndicator color={colors.primaryDark} style={styles.loading} />
       ) : error || !activity ? (
         <EmptyState
-          icon="alert-circle-outline"
+          icon="alert"
           title="Corrida não encontrada"
           message="Não foi possível carregar os dados desta corrida."
         />
@@ -45,7 +45,7 @@ export function ActivityReportView({ activityId, title, showBack, renderFooter }
           <View style={styles.actions}>
             <Button
               label="SALVAR IMAGEM"
-              icon="download-outline"
+              icon="save"
               variant="secondary"
               onPress={() => void saveImage()}
               loading={busyAction === 'save'}
@@ -54,7 +54,7 @@ export function ActivityReportView({ activityId, title, showBack, renderFooter }
             />
             <Button
               label="COMPARTILHAR"
-              icon="share-outline"
+              icon="share"
               onPress={() => void share()}
               loading={busyAction === 'share'}
               disabled={busyAction !== null}

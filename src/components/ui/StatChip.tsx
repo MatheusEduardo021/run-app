@@ -1,12 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 import { AppText } from './AppText';
+import { AppIcon, type IconName } from './icon';
 
 type StatChipProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   label: string;
   tone?: 'primary' | 'soft';
 };
@@ -18,7 +17,7 @@ export function StatChip({ icon, label, tone = 'soft' }: StatChipProps) {
 
   return (
     <View style={[styles.base, { backgroundColor: isPrimary ? colors.primary : colors.primarySoft }]}>
-      <Ionicons name={icon} size={13} color={foreground} />
+      <AppIcon name={icon} size={13} color={foreground} />
       <AppText variant="caption" color={foreground} style={styles.label}>
         {label}
       </AppText>

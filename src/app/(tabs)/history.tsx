@@ -26,7 +26,7 @@ export default function HistoryScreen() {
         onRefresh={reload}
         ListHeaderComponent={
           <View style={styles.header}>
-            <ScreenHeader title="Histórico" />
+            <ScreenHeader title="Histórico" large />
             {activities.length > 0 ? (
               <AppText variant="caption" color={colors.textSecondary} align="center">
                 {activities.length === 1 ? '1 corrida registrada' : `${activities.length} corridas registradas`}
@@ -36,10 +36,10 @@ export default function HistoryScreen() {
         }
         ListEmptyComponent={
           isLoading ? undefined : error ? (
-            <EmptyState icon="alert-circle-outline" title="Erro ao carregar" message="Puxe para baixo para tentar de novo." />
+            <EmptyState icon="alert" title="Erro ao carregar" message="Puxe para baixo para tentar de novo." />
           ) : (
             <EmptyState
-              icon="time-outline"
+              icon="time"
               title="Seu histórico está vazio"
               message="As corridas finalizadas aparecem aqui, mesmo depois de fechar o app."
             />

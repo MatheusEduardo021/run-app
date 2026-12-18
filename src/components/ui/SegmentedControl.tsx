@@ -5,7 +5,7 @@ import { AppText } from './AppText';
 
 type Option<T extends string> = { value: T; label: string };
 
-type SegmentedControlProps<T extends string> = {
+export type SegmentedControlProps<T extends string> = {
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;

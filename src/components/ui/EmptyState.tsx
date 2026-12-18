@@ -1,13 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, spacing } from '@/theme';
 import { AppText } from './AppText';
 import { Card } from './Card';
+import { AppIcon, type IconName } from './icon';
 
 type EmptyStateProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   title: string;
   message: string;
 };
@@ -20,7 +19,7 @@ export function EmptyState({ icon, title, message }: EmptyStateProps) {
   return (
     <Card style={styles.card}>
       <View style={styles.iconCircle}>
-        <Ionicons name={icon} size={26} color={colors.primaryDark} />
+        <AppIcon name={icon} size={26} color={colors.primaryDark} />
       </View>
       <AppText variant="subheading" align="center">
         {title}

@@ -13,7 +13,7 @@ export default function ActivitySummaryScreen() {
   if (activityId === null) {
     return (
       <Screen>
-        <EmptyState icon="alert-circle-outline" title="Resumo indisponível" message="Identificador de corrida inválido." />
+        <EmptyState icon="alert" title="Resumo indisponível" message="Identificador de corrida inválido." />
         <Button label="CONCLUÍDO" onPress={goHome} />
       </Screen>
     );

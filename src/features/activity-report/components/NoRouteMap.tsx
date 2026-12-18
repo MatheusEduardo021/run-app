@@ -1,7 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { AppText } from '@/components/ui';
+import { AppIcon, AppText } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
 /**
@@ -11,7 +10,7 @@ import { colors, spacing } from '@/theme';
 export function NoRouteMap({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.container, style]}>
-      <Ionicons name="map-outline" size={32} color={colors.primaryDark} />
+      <AppIcon name="map" size={32} color={colors.primaryDark} />
       <AppText variant="bodyStrong" align="center">
         Percurso indisponível
       </AppText>

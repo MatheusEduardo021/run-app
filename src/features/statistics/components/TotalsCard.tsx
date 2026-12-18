@@ -24,9 +24,9 @@ export function TotalsCard({ title, totals }: TotalsCardProps) {
         </AppText>
       </View>
       <View style={styles.chips}>
-        <StatChip icon="time-outline" label={formatDurationShort(totals.durationMs)} tone="primary" />
-        <StatChip icon="flame-outline" label={`~${formatEnergyKcal(totals.energyKcal)} kcal`} tone="primary" />
-        <StatChip icon="walk-outline" label={activityLabel} />
+        <StatChip icon="time" label={formatDurationShort(totals.durationMs)} tone="primary" />
+        <StatChip icon="energy" label={`~${formatEnergyKcal(totals.energyKcal)} kcal`} tone="primary" />
+        <StatChip icon="run" label={activityLabel} />
       </View>
       <AppText variant="caption" color={colors.textMuted}>
         Energia é uma estimativa aproximada, não uma medição.

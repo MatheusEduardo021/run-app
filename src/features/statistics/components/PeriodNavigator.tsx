@@ -14,12 +14,12 @@ type PeriodNavigatorProps = {
 export function PeriodNavigator({ label, onPrevious, onNext, canGoNext }: PeriodNavigatorProps) {
   return (
     <View style={styles.row}>
-      <IconButton icon="chevron-back" size={40} onPress={onPrevious} accessibilityLabel="Período anterior" />
+      <IconButton icon="chevronBack" size={40} onPress={onPrevious} accessibilityLabel="Período anterior" />
       <AppText variant="subheading" align="center" style={styles.label}>
         {label}
       </AppText>
       <View style={{ opacity: canGoNext ? 1 : 0.3 }} pointerEvents={canGoNext ? 'auto' : 'none'}>
-        <IconButton icon="chevron-forward" size={40} onPress={onNext} accessibilityLabel="Próximo período" />
+        <IconButton icon="chevronForward" size={40} onPress={onNext} accessibilityLabel="Próximo período" />
       </View>
     </View>
   );

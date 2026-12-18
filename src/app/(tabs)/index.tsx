@@ -53,10 +53,10 @@ export default function HomeScreen() {
           onActionPress={() => router.push('/history')}
         />
         {recent.error ? (
-          <EmptyState icon="alert-circle-outline" title="Erro ao carregar" message="Não foi possível ler suas corridas." />
+          <EmptyState icon="alert" title="Erro ao carregar" message="Não foi possível ler suas corridas." />
         ) : recentActivities.length === 0 && !recent.isLoading ? (
           <EmptyState
-            icon="walk-outline"
+            icon="run"
             title="Nenhuma corrida ainda"
             message="Toque em GO! para registrar sua primeira corrida."
           />

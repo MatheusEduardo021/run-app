@@ -1,42 +1,45 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
-import type { BottomTabNavigationOptions } from 'expo-router/tabs';
-import type { ComponentProps } from 'react';
+import { NativeTabs } from 'expo-router/native-tabs';
 
 import { colors } from '@/theme';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-type TabIconProps = Parameters<NonNullable<BottomTabNavigationOptions['tabBarIcon']>>[0];
-
-/** Ícone "cheio" quando a aba está ativa e "contorno" quando inativa. */
-const tabIcon = (active: IconName, inactive: IconName) =>
-  function TabIcon({ color, focused, size }: TabIconProps) {
-    return <Ionicons name={focused ? active : inactive} size={size} color={typeof color === 'string' ? color : undefined} />;
-  };
-
-/** Navegação inferior com as 4 seções principais do Run!. */
+/**
+ * Navegação inferior com as 4 seções principais do Run!.
+ *
+ * Usa as abas NATIVAS do sistema (UITabBarController no iPhone), e não uma
+ * barra desenhada em JavaScript. Por isso ela tem o desfoque, as animações,
+ * o "toque de novo para voltar ao topo" e, no iOS 26, o visual Liquid Glass,
+ * exatamente como nos apps da Apple (Human Interface Guidelines).
+ * Os ícones são SF Symbols: contorno quando inativa, preenchido quando ativa.
+ */
 export default function TabsLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primaryDark,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        sceneStyle: { backgroundColor: colors.background },
+    <NativeTabs
+      tintColor={colors.primary}
+      iconColor={{ default: colors.textMuted, selected: colors.primary }}
+      labelStyle={{
+        default: { color: colors.textMuted, fontSize: 10, fontWeight: '500' },
+        selected: { color: colors.primary, fontSize: 10, fontWeight: '600' },
       }}
+      backgroundColor={colors.surface}
+      blurEffect="systemChromeMaterialDark"
+      minimizeBehavior="onScrollDown"
     >
-      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: tabIcon('home', 'home-outline') }} />
-      <Tabs.Screen
-        name="progress"
-        options={{ title: 'Progresso', tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline') }}
-      />
-      <Tabs.Screen name="history" options={{ title: 'Histórico', tabBarIcon: tabIcon('time', 'time-outline') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: tabIcon('person', 'person-outline') }} />
-    </Tabs>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+        <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="progress">
+        <NativeTabs.Trigger.Icon sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }} md="bar_chart" />
+        <NativeTabs.Trigger.Label>Progresso</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="history">
+        <NativeTabs.Trigger.Icon sf={{ default: 'clock', selected: 'clock.fill' }} md="history" />
+        <NativeTabs.Trigger.Label>Histórico</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Icon sf={{ default: 'person', selected: 'person.fill' }} md="person" />
+        <NativeTabs.Trigger.Label>Perfil</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

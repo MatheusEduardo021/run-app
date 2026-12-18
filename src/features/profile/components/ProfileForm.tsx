@@ -1,11 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Platform, StyleSheet, TextInput, View } from 'react-native';
 
-import { AppText, Avatar, Button, Card, PressableScale } from '@/components/ui';
+import { AppIcon, AppText, Avatar, Button, Card, PressableScale } from '@/components/ui';
 import { persistAvatar } from '@/services/files/avatarStorage';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { ProfileInput, UserProfile } from '@/types/profile';
+import { showActionSheet } from '@/utils/actionSheet';
 import { NICKNAME_MAX_LENGTH, parseWeight, validateNickname } from '../profileValidation';
 import { useAvatarPicker } from '../useAvatarPicker';
 
@@ -42,6 +42,18 @@ export function ProfileForm({ initialProfile, submitLabel, onSubmit }: ProfileFo
     setIsAvatarNew(false);
   };
 
+  // Com foto: abre o menu nativo (trocar/remover). Sem foto: vai direto à galeria.
+  const handleAvatarPress = () => {
+    if (!avatarUri) {
+      void handlePickAvatar();
+      return;
+    }
+    showActionSheet('Foto do perfil', [
+      { label: 'Escolher outra foto', onPress: () => void handlePickAvatar() },
+      { label: 'Remover foto', onPress: handleRemoveAvatar, destructive: true },
+    ]);
+  };
+
   const handleSubmit = async () => {
     const nicknameError = validateNickname(nickname);
     const weight = parseWeight(weightText);
@@ -64,16 +76,16 @@ export function ProfileForm({ initialProfile, submitLabel, onSubmit }: ProfileFo
   return (
     <View style={styles.container}>
       <View style={styles.avatarArea}>
-        <PressableScale onPress={handlePickAvatar} accessibilityLabel="Escolher foto do avatar" accessibilityRole="button">
+        <PressableScale onPress={handleAvatarPress} accessibilityLabel="Escolher foto do avatar" accessibilityRole="button">
           <Avatar uri={avatarUri} name={nickname || '?'} size={112} />
           <View style={styles.cameraBadge}>
-            <Ionicons name="camera" size={16} color={colors.textOnPrimary} />
+            <AppIcon name="camera" size={16} color={colors.textOnPrimary} />
           </View>
         </PressableScale>
         <AppText variant="caption" color={colors.textSecondary}>
           {avatarUri ? 'Toque para trocar a foto' : 'Avatar opcional: toque para escolher'}
         </AppText>
-        {avatarUri ? <Button label="Remover foto" variant="ghost" onPress={handleRemoveAvatar} /> : null}
+        {avatarUri && Platform.OS !== 'ios' ? <Button label="Remover foto" variant="ghost" onPress={handleRemoveAvatar} /> : null}
       </View>
 
       <Card style={styles.fields}>
@@ -82,6 +94,7 @@ export function ProfileForm({ initialProfile, submitLabel, onSubmit }: ProfileFo
             Nome ou nickname
           </AppText>
           <TextInput
+            keyboardAppearance="dark"
             value={nickname}
             onChangeText={setNickname}
             placeholder="Como quer ser chamado?"
@@ -104,6 +117,7 @@ export function ProfileForm({ initialProfile, submitLabel, onSubmit }: ProfileFo
             Peso (opcional)
           </AppText>
           <TextInput
+            keyboardAppearance="dark"
             value={weightText}
             onChangeText={setWeightText}
             placeholder="Ex.: 70"

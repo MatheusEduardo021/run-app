@@ -1,12 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 import { AppText } from './AppText';
 import { PressableScale } from './PressableScale';
+import { tapFeedback } from '@/utils/haptics';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
+import { AppIcon, type IconName } from './icon';
+
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 type ButtonProps = {
@@ -33,7 +33,10 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
 
   return (
     <PressableScale
-      onPress={onPress}
+      onPress={() => {
+        tapFeedback();
+        onPress();
+      }}
       disabled={isInactive}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -43,7 +46,7 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
         <ActivityIndicator color={palette.text} />
       ) : (
         <View style={styles.content}>
-          {icon ? <Ionicons name={icon} size={18} color={palette.text} /> : null}
+          {icon ? <AppIcon name={icon} size={18} color={palette.text} /> : null}
           <AppText variant="bodyStrong" color={palette.text}>
             {label}
           </AppText>

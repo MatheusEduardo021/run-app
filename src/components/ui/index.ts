@@ -1,4 +1,5 @@
 /** Componentes visuais reutilizáveis, sem nenhuma regra de negócio. */
+export { AppIcon, type IconName } from './icon';
 export { AppText } from './AppText';
 export { Avatar } from './Avatar';
 export { BrandLogo } from './BrandLogo';

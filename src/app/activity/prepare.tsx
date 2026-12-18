@@ -69,15 +69,15 @@ function ActionArea({ step, onRequestPermission, onStart }: ActionAreaProps) {
     case 'services-disabled':
       return (
         <Hint text="Ative em Ajustes > Privacidade e Segurança > Serviços de Localização.">
-          <Button label="Abrir Ajustes" icon="settings-outline" onPress={() => void Linking.openSettings()} />
+          <Button label="Abrir Ajustes" icon="settings" onPress={() => void Linking.openSettings()} />
         </Hint>
       );
     case 'permission-needed':
-      return <Button label="Permitir localização" icon="location" onPress={() => void onRequestPermission()} />;
+      return <Button label="Permitir localização" icon="locationFill" onPress={() => void onRequestPermission()} />;
     case 'permission-denied':
       return (
         <Hint text="O acesso foi negado antes. Libere em Ajustes > Run! > Localização > Durante o Uso do App.">
-          <Button label="Abrir Ajustes" icon="settings-outline" onPress={() => void Linking.openSettings()} />
+          <Button label="Abrir Ajustes" icon="settings" onPress={() => void Linking.openSettings()} />
         </Hint>
       );
     case 'acquiring-signal':

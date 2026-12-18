@@ -5,6 +5,7 @@ import { colors, spacing } from '@/theme';
 import { useToday } from '@/hooks/useToday';
 import { addDays, isSameDay, startOfWeek } from '@/utils/date';
 import { formatWeekdayInitial } from '@/utils/format';
+import { selectionFeedback } from '@/utils/haptics';
 import type { DailyTotals } from '../aggregate';
 
 type MonthCalendarProps = {
@@ -51,7 +52,10 @@ export function MonthCalendar({ days, selectedKey, onSelectDay }: MonthCalendarP
             return (
               <View key={day.key} style={styles.cell}>
                 <PressableScale
-                  onPress={() => onSelectDay(day)}
+                  onPress={() => {
+                    selectionFeedback();
+                    onSelectDay(day);
+                  }}
                   style={[
                     styles.dayCircle,
                     hasActivity && styles.dayActive,

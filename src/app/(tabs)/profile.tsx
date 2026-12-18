@@ -1,11 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, type ComponentProps } from 'react';
+import { useCallback } from 'react';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { MetricCard } from '@/components/cards/MetricCard';
-import { AppText, Avatar, Button, Card, Screen, ScreenHeader } from '@/components/ui';
+import { AppIcon, AppText, Avatar, Button, Card, Screen, ScreenHeader, type IconName } from '@/components/ui';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { useFocusedQuery } from '@/hooks/useFocusedQuery';
 import { deleteAllActivities, getLifetimeTotals } from '@/services/database/activityRepository';
@@ -45,7 +44,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Perfil" />
+      <ScreenHeader title="Perfil" large />
 
       <Card style={styles.identity}>
         <Avatar uri={profile?.avatarUri ?? null} name={profile?.nickname ?? ''} size={96} />
@@ -55,23 +54,23 @@ export default function ProfileScreen() {
             Peso para estimativas: {profile.weightKg} kg
           </AppText>
         ) : null}
-        <Button label="Editar perfil" icon="create-outline" variant="secondary" onPress={() => router.push('/profile/edit')} />
+        <Button label="Editar perfil" icon="edit" variant="secondary" onPress={() => router.push('/profile/edit')} />
       </Card>
 
       <View style={styles.row}>
-        <MetricCard icon="walk-outline" label="Corridas" value={String(totals?.activityCount ?? 0)} />
-        <MetricCard icon="navigate-outline" label="Distância total" value={formatDistanceKm(totals?.distanceMeters ?? 0)} unit="km" />
+        <MetricCard icon="run" label="Corridas" value={String(totals?.activityCount ?? 0)} />
+        <MetricCard icon="distance" label="Distância total" value={formatDistanceKm(totals?.distanceMeters ?? 0)} unit="km" />
       </View>
-      <MetricCard icon="time-outline" label="Tempo total em atividade" value={formatDurationShort(totals?.durationMs ?? 0)} />
+      <MetricCard icon="time" label="Tempo total em atividade" value={formatDurationShort(totals?.durationMs ?? 0)} />
 
       <Card style={styles.section}>
         <AppText variant="subheading">Privacidade</AppText>
-        <PrivacyItem icon="phone-portrait-outline" text="Seus dados ficam apenas neste iPhone. Não há conta, servidor ou nuvem." />
-        <PrivacyItem icon="location-outline" text="A localização só é usada durante uma corrida iniciada por você, com o app aberto." />
-        <PrivacyItem icon="cloud-offline-outline" text="Nenhuma coordenada é enviada para servidores externos." />
+        <PrivacyItem icon="iphone" text="Seus dados ficam apenas neste iPhone. Não há conta, servidor ou nuvem." />
+        <PrivacyItem icon="location" text="A localização só é usada durante uma corrida iniciada por você, com o app aberto." />
+        <PrivacyItem icon="offline" text="Nenhuma coordenada é enviada para servidores externos." />
         <Button
           label="Permissões nos Ajustes do iPhone"
-          icon="settings-outline"
+          icon="settings"
           variant="ghost"
           onPress={() => void Linking.openSettings()}
         />
@@ -82,16 +81,16 @@ export default function ProfileScreen() {
         <AppText variant="body" color={colors.textSecondary}>
           Apague todas as corridas registradas. Seu perfil continua salvo.
         </AppText>
-        <Button label="Apagar histórico" icon="trash-outline" variant="danger" onPress={confirmDeleteHistory} />
+        <Button label="Apagar histórico" icon="trash" variant="danger" onPress={confirmDeleteHistory} />
       </Card>
     </Screen>
   );
 }
 
-function PrivacyItem({ icon, text }: { icon: ComponentProps<typeof Ionicons>['name']; text: string }) {
+function PrivacyItem({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={styles.privacyItem}>
-      <Ionicons name={icon} size={18} color={colors.primaryDark} />
+      <AppIcon name={icon} size={18} color={colors.primaryDark} />
       <AppText variant="body" color={colors.textSecondary} style={styles.privacyText}>
         {text}
       </AppText>

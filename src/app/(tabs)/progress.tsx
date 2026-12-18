@@ -65,7 +65,7 @@ export default function ProgressScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Progresso" />
+      <ScreenHeader title="Progresso" large />
       <SegmentedControl options={PERIOD_OPTIONS} value={period} onChange={changePeriod} />
       <PeriodNavigator label={periodLabel} onPrevious={() => shift(-1)} onNext={() => shift(1)} canGoNext={!isCurrentPeriod} />
 

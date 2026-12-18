@@ -1,8 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { AppText, Card } from '@/components/ui';
+import { AppIcon, AppText, Card, type IconName } from '@/components/ui';
 import { TRACKING } from '@/constants/tracking';
 import { colors, spacing } from '@/theme';
 import type { ReadinessStep } from '../useLocationReadiness';
@@ -36,9 +34,9 @@ export function ReadinessPanel({ step }: { step: ReadinessStep }) {
   );
 }
 
-const ICONS: Record<Exclude<CheckState, 'pending'>, { name: ComponentProps<typeof Ionicons>['name']; color: string }> = {
-  done: { name: 'checkmark-circle', color: colors.success },
-  failed: { name: 'close-circle', color: colors.danger },
+const ICONS: Record<Exclude<CheckState, 'pending'>, { name: IconName; color: string }> = {
+  done: { name: 'success', color: colors.success },
+  failed: { name: 'failure', color: colors.danger },
 };
 
 function CheckRow({ state, title, detail }: { state: CheckState; title: string; detail: string }) {
@@ -48,7 +46,7 @@ function CheckRow({ state, title, detail }: { state: CheckState; title: string; 
         {state === 'pending' ? (
           <ActivityIndicator color={colors.primaryDark} />
         ) : (
-          <Ionicons name={ICONS[state].name} size={26} color={ICONS[state].color} />
+          <AppIcon name={ICONS[state].name} size={26} color={ICONS[state].color} />
         )}
       </View>
       <View style={styles.text}>

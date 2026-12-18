@@ -14,10 +14,10 @@ export function DayDetailCard({ day }: { day: DailyTotals }) {
       <AppText variant="subheading">{formatLongDate(day.dayStart)}</AppText>
       {hasActivity ? (
         <View style={styles.chips}>
-          <StatChip icon="navigate-outline" label={`${formatDistanceKm(day.distanceMeters)} km`} tone="primary" />
-          <StatChip icon="time-outline" label={formatDurationShort(day.durationMs)} />
-          <StatChip icon="flame-outline" label={`~${formatEnergyKcal(day.energyKcal)} kcal`} />
-          <StatChip icon="walk-outline" label={day.activityCount === 1 ? '1 corrida' : `${day.activityCount} corridas`} />
+          <StatChip icon="distance" label={`${formatDistanceKm(day.distanceMeters)} km`} tone="primary" />
+          <StatChip icon="time" label={formatDurationShort(day.durationMs)} />
+          <StatChip icon="energy" label={`~${formatEnergyKcal(day.energyKcal)} kcal`} />
+          <StatChip icon="run" label={day.activityCount === 1 ? '1 corrida' : `${day.activityCount} corridas`} />
         </View>
       ) : (
         <AppText variant="body" color={colors.textSecondary}>

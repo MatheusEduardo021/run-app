@@ -13,6 +13,8 @@ import type { TextStyle } from 'react-native';
  */
 export const typography = {
   display: { fontSize: 44, fontWeight: '800', fontStyle: 'italic', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  /** "Large Title" das Human Interface Guidelines: 34 pt, negrito. */
+  largeTitle: { fontSize: 34, fontWeight: '700', letterSpacing: 0.4 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   heading: { fontSize: 20, fontWeight: '600' },
   subheading: { fontSize: 17, fontWeight: '600' },

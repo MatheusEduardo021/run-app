@@ -17,7 +17,7 @@ export default function ActivityDetailScreen() {
     return (
       <Screen>
         <ScreenHeader title="Corrida" showBack />
-        <EmptyState icon="alert-circle-outline" title="Corrida não encontrada" message="Identificador inválido." />
+        <EmptyState icon="alert" title="Corrida não encontrada" message="Identificador inválido." />
       </Screen>
     );
   }
@@ -46,7 +46,7 @@ export default function ActivityDetailScreen() {
       activityId={activityId}
       title="Detalhes da corrida"
       showBack
-      renderFooter={() => <Button label="Excluir corrida" icon="trash-outline" variant="ghost" onPress={confirmDelete} />}
+      renderFooter={() => <Button label="Excluir corrida" icon="trash" variant="ghost" onPress={confirmDelete} />}
     />
   );
 }

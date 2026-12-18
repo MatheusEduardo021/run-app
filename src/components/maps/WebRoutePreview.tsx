@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
-import { AppText } from '@/components/ui';
+import { AppIcon, AppText } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 import type { TrackPoint } from '@/types/activity';
 import { splitIntoSegments, toCoordinates } from '@/utils/route';
@@ -71,7 +70,7 @@ export function WebRoutePreview({ points, style }: WebRoutePreviewProps) {
         </Svg>
       ) : null}
       <View style={styles.badge}>
-        <Ionicons name="phone-portrait-outline" size={12} color={colors.textSecondary} />
+        <AppIcon name="iphone" size={12} color={colors.textSecondary} />
         <AppText variant="caption" color={colors.textSecondary}>
           Prévia web: o mapa real aparece no iPhone
         </AppText>

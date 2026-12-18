@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { Marker } from 'react-native-maps';
 
 import { colors } from '@/theme';
 import type { Coordinate } from '@/types/activity';
+import { AppIcon } from '@/components/ui';
 
 type RouteMarkerProps = {
   coordinate: Coordinate;
@@ -21,7 +21,7 @@ export function RouteMarker({ coordinate, kind }: RouteMarkerProps) {
       tracksViewChanges={false}
     >
       <View style={[styles.marker, { backgroundColor: isStart ? colors.routeStart : colors.routeEnd }]}>
-        <Ionicons name={isStart ? 'play' : 'flag'} size={12} color={colors.textOnDark} />
+        <AppIcon name={isStart ? 'play' : 'flag'} size={12} color={colors.textOnDark} />
       </View>
     </Marker>
   );

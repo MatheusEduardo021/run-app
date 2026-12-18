@@ -1,7 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, PressableScale, StatChip } from '@/components/ui';
+import { AppIcon, AppText, PressableScale, StatChip } from '@/components/ui';
 import { colors, radius, shadows, spacing } from '@/theme';
 import type { ActivitySummary } from '@/types/activity';
 import { formatDistanceKm, formatDurationShort, formatShortDate, formatSpeedKmh, formatTime } from '@/utils/format';
@@ -21,7 +20,7 @@ export function ActivityListItem({ activity, onPress }: ActivityListItemProps) {
       accessibilityLabel={`Corrida de ${formatDistanceKm(activity.distanceMeters)} quilômetros em ${formatShortDate(activity.startedAt)}`}
     >
       <View style={styles.iconCircle}>
-        <Ionicons name="walk" size={22} color={colors.primaryDark} />
+        <AppIcon name="run" size={22} color={colors.primaryDark} />
       </View>
       <View style={styles.body}>
         <AppText variant="subheading">{formatDistanceKm(activity.distanceMeters)} km</AppText>
@@ -29,11 +28,11 @@ export function ActivityListItem({ activity, onPress }: ActivityListItemProps) {
           {formatShortDate(activity.startedAt)} · {formatTime(activity.startedAt)}
         </AppText>
         <View style={styles.chips}>
-          <StatChip icon="time-outline" label={formatDurationShort(activity.durationMs)} />
-          <StatChip icon="speedometer-outline" label={`${formatSpeedKmh(activity.averageSpeedKmh)} km/h`} />
+          <StatChip icon="time" label={formatDurationShort(activity.durationMs)} />
+          <StatChip icon="speed" label={`${formatSpeedKmh(activity.averageSpeedKmh)} km/h`} />
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      <AppIcon name="chevronForward" size={20} color={colors.textMuted} />
     </PressableScale>
   );
 }

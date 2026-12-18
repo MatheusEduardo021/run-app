@@ -5,6 +5,7 @@ import { colors, radius, spacing } from '@/theme';
 import { useToday } from '@/hooks/useToday';
 import { isSameDay } from '@/utils/date';
 import { formatWeekdayInitial } from '@/utils/format';
+import { selectionFeedback } from '@/utils/haptics';
 import type { DailyTotals } from '../aggregate';
 
 type WeekStripProps = {
@@ -32,7 +33,10 @@ export function WeekStrip({ days, selectedKey, onSelectDay }: WeekStripProps) {
           <PressableScale
             key={day.key}
             disabled={!onSelectDay}
-            onPress={() => onSelectDay?.(day)}
+            onPress={() => {
+              selectionFeedback();
+              onSelectDay?.(day);
+            }}
             style={[styles.day, isSelected && styles.daySelected]}
             accessibilityLabel={`Dia ${new Date(day.dayStart).getDate()}${hasActivity ? ', com corrida' : ''}`}
           >

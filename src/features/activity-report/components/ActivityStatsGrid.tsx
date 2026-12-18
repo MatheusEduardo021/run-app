@@ -10,18 +10,18 @@ export function ActivityStatsGrid({ activity }: { activity: ActivitySummary }) {
   return (
     <View style={styles.grid}>
       <View style={styles.row}>
-        <MetricCard icon="navigate-outline" label="Distância" value={formatDistanceKm(activity.distanceMeters)} unit="km" />
-        <MetricCard icon="time-outline" label="Tempo ativo" value={formatClock(activity.durationMs)} />
+        <MetricCard icon="distance" label="Distância" value={formatDistanceKm(activity.distanceMeters)} unit="km" />
+        <MetricCard icon="time" label="Tempo ativo" value={formatClock(activity.durationMs)} />
       </View>
       <View style={styles.row}>
         <MetricCard
-          icon="speedometer-outline"
+          icon="speed"
           label="Vel. média"
           value={formatSpeedKmh(activity.averageSpeedKmh)}
           unit="km/h"
         />
         <MetricCard
-          icon="rocket-outline"
+          icon="maxSpeed"
           label="Vel. máxima"
           value={activity.maxSpeedKmh !== null ? formatSpeedKmh(activity.maxSpeedKmh) : '—'}
           unit={activity.maxSpeedKmh !== null ? 'km/h' : undefined}
@@ -30,14 +30,14 @@ export function ActivityStatsGrid({ activity }: { activity: ActivitySummary }) {
       </View>
       <View style={styles.row}>
         <MetricCard
-          icon="flame-outline"
+          icon="energy"
           label="Energia"
           value={formatEnergyKcal(activity.energyKcal)}
           unit="kcal"
           hint="Estimativa aproximada"
         />
         <MetricCard
-          icon="calendar-outline"
+          icon="calendar"
           label="Horário"
           value={`${formatTime(activity.startedAt)}`}
           hint={`até ${formatTime(activity.endedAt)}`}

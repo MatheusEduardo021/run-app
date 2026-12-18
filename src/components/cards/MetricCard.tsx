@@ -1,12 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { AppText, Card } from '@/components/ui';
+import { AppIcon, AppText, Card, type IconName } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
 type MetricCardProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   label: string;
   value: string;
   unit?: string;
@@ -21,7 +19,7 @@ export function MetricCard({ icon, label, value, unit, hint, style }: MetricCard
     <Card style={[styles.card, style]}>
       <View style={styles.header}>
         <View style={styles.iconCircle}>
-          <Ionicons name={icon} size={15} color={colors.primaryDark} />
+          <AppIcon name={icon} size={15} color={colors.primaryDark} />
         </View>
         <AppText variant="caption" color={colors.textSecondary} numberOfLines={1} style={styles.label}>
           {label}

@@ -1,12 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { colors, shadows } from '@/theme';
 import { PressableScale } from './PressableScale';
+import { AppIcon, type IconName } from './icon';
 
 type IconButtonProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   onPress: () => void;
   accessibilityLabel: string;
   size?: number;
@@ -21,7 +20,7 @@ export function IconButton({ icon, onPress, accessibilityLabel, size = 48 }: Ico
       accessibilityLabel={accessibilityLabel}
       style={[styles.base, { width: size, height: size, borderRadius: size / 2 }]}
     >
-      <Ionicons name={icon} size={size * 0.42} color={colors.textPrimary} />
+      <AppIcon name={icon} size={size * 0.42} color={colors.textPrimary} />
     </PressableScale>
   );
 }
