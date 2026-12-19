@@ -6,6 +6,7 @@
     "@expo/metro-runtime": "~58.0.19",
     "@expo/ui": "~58.2.0",
     "@expo/vector-icons": "^15.0.2",
+    "@maplibre/maplibre-react-native": "^11.5.2",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-google-signin/google-signin": "^17.0.0",
     "expo": "~58.1.4",
@@ -26,6 +27,7 @@
     "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.16",
     "expo-updates": "~58.0.24",
     "expo-widgets": "~58.0.34",
@@ -51,7 +53,18 @@
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
     "lint": "expo lint",
-    "update:iphone": "npx eas-cli@latest update --channel production --environment production --platform ios"
+    "update:iphone": "npx eas-cli@latest update --channel production --environment production --platform ios",
+    "update:android": "npx eas-cli@latest update --channel production --environment production --platform android",
+    "update:all": "npx eas-cli@latest update --channel production --environment production --platform all"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "@maplibre/maplibre-react-native"
+        ]
+      }
+    }
+  }
 }

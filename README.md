@@ -23,12 +23,22 @@ No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os text
 
 Com Apple ID gratuito o app vale por 7 dias (depois é só reinstalar o mesmo arquivo; os dados ficam) e o "Entrar com a Apple" fica escondido.
 
+## Instalar no Android (APK)
+
+1. No GitHub: aba **Actions** > **Android (APK)** > **Run workflow**. Em uns 15 minutos sai um Release `android-N` com o `Run.apk`.
+2. No celular Android, abra o link do Release, baixe o `Run.apk` e instale (na primeira vez o Android pede para permitir apps desta fonte).
+
+Não expira e as versões novas instalam por cima, sem perder os dados, porque todo APK é assinado com a mesma chave
+(secrets `ANDROID_KEYSTORE_BASE64` e `ANDROID_KEYSTORE_PASSWORD`; plugin `mobile/plugins/withAndroidReleaseSigning.js`).
+No Android o mapa é o MapLibre com o estilo Liberty do [OpenFreeMap](https://openfreemap.org) (OpenStreetMap, sem chave),
+e durante a atividade aparece uma notificação fixa: é ela que mantém o GPS ligado com a tela desligada.
+
 ### Atualizar sem cabo (EAS Update)
 
 Mudanças só de JavaScript (telas, textos, cores, correções) chegam pelo ar: dentro de `mobile/`, rode
 
 ```bash
-npm run update:iphone -- --message "o que mudou"
+npm run update:all -- --message "o que mudou"   # iPhone e Android (ou update:iphone / update:android)
 ```
 
 Na próxima vez que o app abrir, ele baixa a versão nova e pergunta se pode reiniciar.

@@ -127,6 +127,15 @@ export async function startRunTracking(listener: RunTrackingListener): Promise<S
       // Parado num semáforo, o iOS NÃO deve desligar o GPS sozinho.
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,
+      // Android: GPS com a tela desligada exige um "serviço em primeiro plano", que aparece
+      // como uma notificação fixa enquanto a atividade está sendo gravada.
+      timeInterval: TRACKING.timeIntervalMs,
+      foregroundService: {
+        notificationTitle: 'Run! gravando sua atividade',
+        notificationBody: 'O GPS continua medindo com a tela desligada. Toque para voltar.',
+        notificationColor: '#45EE48',
+        killServiceOnDestroy: true,
+      },
     });
   } catch (error) {
     if (runListener === listener) runListener = null;

@@ -21,7 +21,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.matheuseduardo021.pace"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,7 +37,8 @@
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": false,
           "locationAlwaysAndWhenInUsePermission": "O Run! só usa a localização durante uma corrida iniciada por você. Com a tela travada, a corrida continua sendo gravada.",
-          "locationAlwaysPermission": "O Run! só usa a localização durante uma corrida iniciada por você."
+          "locationAlwaysPermission": "O Run! só usa a localização durante uma corrida iniciada por você.",
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
@@ -65,7 +67,8 @@
       "@react-native-community/datetimepicker",
       "expo-secure-store",
       "expo-apple-authentication",
-      "expo-widgets"
+      "expo-widgets",
+      "./plugins/withAndroidReleaseSigning"
     ],
     "scheme": "pace",
     "experiments": {
