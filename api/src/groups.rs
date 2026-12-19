@@ -4,6 +4,7 @@
 //!   (distância total ou número de corridas). A soma de todos precisa bater o alvo.
 //! - Os membros entram por um código de convite de 6 letras.
 //! - O app envia só o RESUMO de cada corrida (data, distância, duração), nunca o percurso.
+//! - Cada atividade é uma corrida ou uma pedalada; a meta diz se aceita pedaladas (`includes_bike`).
 //! - Só contam as corridas feitas depois de a pessoa entrar no grupo.
 //! - Datas: o app manda a data local de cada corrida (`local_date`) e a data local de "hoje"
 //!   ao pedir o progresso. Assim a semana (domingo a sábado) e o mês seguem o fuso de cada um.
@@ -28,7 +29,7 @@ macro_rules! group_select {
     () => {
         "SELECT g.id, g.name, g.period, g.target_kind, g.target_value, g.invite_code,
         (SELECT COUNT(*) FROM group_members c WHERE c.group_id = g.id) AS member_count,
-        me.joined_at_ms
+        me.joined_at_ms, g.includes_bike
      FROM groups g
      JOIN group_members me ON me.group_id = g.id"
     };
@@ -96,6 +97,34 @@ impl TargetKind {
     }
 }
 
+/// Tipo da atividade. Apps antigos não mandam o campo: vale como corrida.
+#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ActivityKind {
+    #[default]
+    Run,
+    Bike,
+}
+
+impl ActivityKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Run => "run",
+            Self::Bike => "bike",
+        }
+    }
+
+    fn parse(s: &str) -> Result<Self, ApiError> {
+        match s {
+            "run" => Ok(Self::Run),
+            "bike" => Ok(Self::Bike),
+            other => Err(ApiError::Internal(format!(
+                "tipo de atividade inválido: {other}"
+            ))),
+        }
+    }
+}
+
 #[derive(Deserialize)]
 pub struct CreateGroup {
     pub name: String,
@@ -105,6 +134,9 @@ pub struct CreateGroup {
     pub target_value: f64,
     /// Como você aparece para o grupo (o nickname do perfil).
     pub display_name: String,
+    /// Pedaladas também contam? (padrão: só corridas)
+    #[serde(default)]
+    pub includes_bike: bool,
 }
 
 #[derive(Deserialize)]
@@ -124,6 +156,8 @@ pub struct GroupSummary {
     pub member_count: i64,
     /// Quando VOCÊ entrou (ms desde 1970): corridas anteriores não contam.
     pub joined_at_ms: i64,
+    /// Pedaladas também contam para esta meta.
+    pub includes_bike: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -143,6 +177,7 @@ pub struct FeedItem {
     pub started_at_ms: i64,
     pub distance_m: f64,
     pub duration_ms: i64,
+    pub kind: ActivityKind,
 }
 
 impl FromRow for GroupSummary {
@@ -156,6 +191,7 @@ impl FromRow for GroupSummary {
             invite_code: db::get(row, 5)?,
             member_count: db::get(row, 6)?,
             joined_at_ms: db::get(row, 7)?,
+            includes_bike: db::get::<bool>(row, 8)?,
         })
     }
 }
@@ -181,6 +217,7 @@ impl FromRow for FeedItem {
             started_at_ms: db::get(row, 3)?,
             distance_m: db::get(row, 4)?,
             duration_ms: db::get(row, 5)?,
+            kind: ActivityKind::parse(&db::get::<String>(row, 6)?)?,
         })
     }
 }
@@ -211,6 +248,8 @@ pub struct RunUpload {
     pub local_date: String,
     pub distance_m: f64,
     pub duration_ms: i64,
+    #[serde(default)]
+    pub kind: ActivityKind,
 }
 
 #[derive(Deserialize)]
@@ -246,8 +285,8 @@ pub async fn create(
         let code = new_invite_code()?;
         let rows = tx
             .query(
-                "INSERT INTO groups (name, period, target_kind, target_value, invite_code, created_by)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                "INSERT INTO groups (name, period, target_kind, target_value, invite_code, created_by, includes_bike)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
                  ON CONFLICT (invite_code) DO NOTHING
                  RETURNING id",
                 params![
@@ -256,7 +295,8 @@ pub async fn create(
                     body.target_kind.as_str(),
                     body.target_value,
                     code,
-                    user.id
+                    user.id,
+                    body.includes_bike
                 ],
             )
             .await?;
@@ -385,6 +425,7 @@ pub async fn progress(
          LEFT JOIN runs r ON r.user_id = m.user_id
                          AND r.local_date BETWEEN ?2 AND ?3
                          AND r.started_at_ms >= m.joined_at_ms
+                         AND (r.kind = 'run' OR ?5)
          WHERE m.group_id = ?4
          GROUP BY m.user_id
          ORDER BY m.joined_at_ms",
@@ -392,7 +433,8 @@ pub async fn progress(
                 user.id,
                 period_start.as_str(),
                 period_end.as_str(),
-                group_id
+                group_id,
+                group.includes_bike
             ],
         )
         .await?;
@@ -400,13 +442,20 @@ pub async fn progress(
 
     let rows = conn
         .query(
-        "SELECT m.display_name, m.user_id = ?1 AS is_me, r.local_date, r.started_at_ms, r.distance_m, r.duration_ms
+        "SELECT m.display_name, m.user_id = ?1 AS is_me, r.local_date, r.started_at_ms, r.distance_m, r.duration_ms, r.kind
          FROM runs r
          JOIN group_members m ON m.user_id = r.user_id AND m.group_id = ?4
          WHERE r.local_date BETWEEN ?2 AND ?3 AND r.started_at_ms >= m.joined_at_ms
+           AND (r.kind = 'run' OR ?5)
          ORDER BY r.started_at_ms DESC
          LIMIT 20",
-            params![user.id, period_start.as_str(), period_end.as_str(), group_id],
+            params![
+                user.id,
+                period_start.as_str(),
+                period_end.as_str(),
+                group_id,
+                group.includes_bike
+            ],
         )
         .await?;
     let feed: Vec<FeedItem> = db::all(rows).await?;
@@ -481,15 +530,16 @@ pub async fn upload_runs(
     let mut accepted = Vec::with_capacity(body.runs.len());
     for run in &body.runs {
         tx.execute(
-            "INSERT INTO runs (user_id, started_at_ms, local_date, distance_m, duration_ms)
-             VALUES (?1, ?2, ?3, ?4, ?5)
+            "INSERT INTO runs (user_id, started_at_ms, local_date, distance_m, duration_ms, kind)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
              ON CONFLICT (user_id, started_at_ms) DO NOTHING",
             params![
                 user.id,
                 run.started_at_ms,
                 run.local_date.as_str(),
                 run.distance_m,
-                run.duration_ms
+                run.duration_ms,
+                run.kind.as_str()
             ],
         )
         .await?;

@@ -193,6 +193,55 @@ async fn monthly_goal_by_number_of_runs() {
 }
 
 #[tokio::test]
+async fn bike_rides_count_only_in_goals_that_accept_them() {
+    let app = app().await;
+    let ana = user(&app, "ana@ex.com").await;
+    let runs_only = create_group(&app, &ana, "month", "distance", 50_000.0).await;
+    assert_eq!(runs_only["includes_bike"], false);
+    let body = json!({ "name": "Pedal", "period": "month", "target_kind": "distance", "target_value": 50_000.0, "display_name": "Ana", "includes_bike": true });
+    let (_, with_bike) = call(&app, "POST", "/groups", Some(body), &ana).await;
+    assert_eq!(with_bike["includes_bike"], true);
+
+    let t = now_ms() + 1_000;
+    let mut ride = run(t + 1, "2026-12-10", 20.0);
+    ride["kind"] = json!("bike");
+    // Sem "kind" (app antigo) vale como corrida.
+    let (s, _) = call(
+        &app,
+        "POST",
+        "/runs",
+        Some(json!({ "runs": [run(t, "2026-12-09", 5.0), ride] })),
+        &ana,
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK);
+
+    let total = |group: &Value| {
+        let id = group["id"].as_i64().unwrap();
+        let app = app.clone();
+        let ana = ana.clone();
+        async move {
+            call(
+                &app,
+                "GET",
+                &format!("/groups/{id}?date=2026-12-18"),
+                None,
+                &ana,
+            )
+            .await
+            .1
+        }
+    };
+    let progress = total(&runs_only).await;
+    assert_eq!(progress["total"], 5_000.0);
+    assert_eq!(progress["feed"].as_array().unwrap().len(), 1);
+    let progress = total(&with_bike).await;
+    assert_eq!(progress["total"], 25_000.0);
+    assert_eq!(progress["feed"][0]["kind"], "bike");
+    assert_eq!(progress["feed"][1]["kind"], "run");
+}
+
+#[tokio::test]
 async fn runs_upload_is_idempotent_and_deletable() {
     let app = app().await;
     let ana = user(&app, "ana@ex.com").await;

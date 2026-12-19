@@ -80,6 +80,22 @@ impl Db {
         for sql in SCHEMA {
             conn.execute(sql, ()).await?;
         }
+        // SQLite não tem "ADD COLUMN IF NOT EXISTS": olhamos as colunas antes de acrescentar.
+        for (table, column, definition) in ADDED_COLUMNS {
+            let mut rows = conn
+                .query(
+                    &format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = ?1"),
+                    libsql::params![*column],
+                )
+                .await?;
+            if rows.next().await?.is_none() {
+                conn.execute(
+                    &format!("ALTER TABLE {table} ADD COLUMN {column} {definition}"),
+                    (),
+                )
+                .await?;
+            }
+        }
         Ok(())
     }
 }
@@ -132,6 +148,14 @@ const SCHEMA: &[&str] = &[
         UNIQUE (user_id, started_at_ms)
     )",
     "CREATE INDEX IF NOT EXISTS runs_user_date ON runs (user_id, local_date)",
+];
+
+/// Colunas criadas depois da primeira versão: (tabela, coluna, definição).
+const ADDED_COLUMNS: &[(&str, &str, &str)] = &[
+    // A meta em grupo aceita pedaladas além de corridas?
+    ("groups", "includes_bike", "INTEGER NOT NULL DEFAULT 0"),
+    // Tipo da atividade: 'run' (corrida) ou 'bike' (pedalada).
+    ("runs", "kind", "TEXT NOT NULL DEFAULT 'run'"),
 ];
 
 // ---------- utilitários de leitura ----------
