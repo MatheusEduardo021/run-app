@@ -90,11 +90,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="android-${{ github.run_number }}"
-          gh release create "$TAG" Run.apk --latest=false \
-            --title "Run! para Android (build ${{ github.run_number }})" \
-            --notes "Abra este link no celular Android, baixe o Run.apk e instale. Na primeira vez o Android pede para permitir instalar apps desta fonte. Versões novas instalam por cima, sem perder os dados. API: ${{ inputs.api_url }}"
-          # Release fixa "download" (iPhone + Android juntos, links que não mudam):
+          # Uma release só, "download" (iPhone + Android juntos, links que não mudam):
           # troca só o arquivo desta plataforma e a mantém como a "Latest" do repositório.
           gh release upload download Run.apk --clobber
           gh release edit download --latest

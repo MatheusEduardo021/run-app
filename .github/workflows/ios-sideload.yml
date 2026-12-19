@@ -102,11 +102,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="ios-${{ github.run_number }}"
-          gh release create "$TAG" Run.ipa --latest=false \
-            --title "Run! para iPhone (build ${{ github.run_number }})" \
-            --notes "Instale com o Sideloadly usando seu Apple ID. O app vale por 7 dias; depois, reinstale este mesmo arquivo. API: ${{ inputs.api_url }}"
-          # Release fixa "download" (iPhone + Android juntos, links que não mudam):
+          # Uma release só, "download" (iPhone + Android juntos, links que não mudam):
           # troca só o arquivo desta plataforma e a mantém como a "Latest" do repositório.
           gh release upload download Run.ipa --clobber
           gh release edit download --latest
