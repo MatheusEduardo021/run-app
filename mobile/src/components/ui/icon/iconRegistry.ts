@@ -18,6 +18,7 @@ export const ICONS = {
   alert: { sf: 'exclamationmark.circle', ionicon: 'alert-circle-outline' },
   time: { sf: 'clock', ionicon: 'time-outline' },
   run: { sf: 'figure.run', ionicon: 'walk-outline' },
+  bike: { sf: 'bicycle', ionicon: 'bicycle-outline' },
   edit: { sf: 'square.and.pencil', ionicon: 'create-outline' },
   distance: { sf: 'point.topleft.down.curvedto.point.bottomright.up', ionicon: 'navigate-outline' },
   iphone: { sf: 'iphone', ionicon: 'phone-portrait-outline' },

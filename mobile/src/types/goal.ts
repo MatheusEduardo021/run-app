@@ -11,4 +11,6 @@ export type WeeklyGoal = {
   /** Horário do lembrete: hora (0 a 23) e minuto (0 a 59). */
   reminderHour: number;
   reminderMinute: number;
+  /** Pedaladas também contam para a meta (padrão: só corridas). */
+  includesBike: boolean;
 };

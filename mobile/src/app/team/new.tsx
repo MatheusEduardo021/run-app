@@ -24,6 +24,7 @@ export default function NewTeamGoalScreen() {
         target_kind: values.targetKind,
         target_value: values.targetKind === 'distance' ? values.targetAmount * 1000 : values.targetAmount,
         display_name: profile?.nickname ?? 'Corredor',
+        includes_bike: values.includesBike,
       });
       router.replace({ pathname: '/team/[id]', params: { id: String(goal.id), created: '1' } });
     } catch (error) {

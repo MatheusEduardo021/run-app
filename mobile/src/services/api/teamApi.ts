@@ -24,6 +24,7 @@ export type RunUpload = {
   local_date: string;
   distance_m: number;
   duration_ms: number;
+  kind: 'run' | 'bike';
 };
 
 export const uploadRuns = (token: string, runs: RunUpload[]) =>

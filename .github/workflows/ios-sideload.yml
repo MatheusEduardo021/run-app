@@ -62,6 +62,31 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tail -n 200
 
+      # O build sem assinatura não grava as permissões especiais (entitlements) no app.
+      # O painel da tela de bloqueio (Live Activity) precisa do App Group para trocar dados
+      # com o app, então fazemos uma assinatura provisória ("ad-hoc") só com essa permissão.
+      # O Sideloadly lê essas permissões e assina de verdade com o seu Apple ID.
+      # (Ficam de fora permissões que a conta grátis não tem, como notificações push.)
+      - name: Gravar o App Group (painel da tela de bloqueio)
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          cat > sideload.entitlements <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>com.apple.security.application-groups</key>
+            <array><string>group.$BUNDLE_ID</string></array>
+          </dict></plist>
+          EOF
+          codesign --force --deep --sign - "$APP"
+          for EXT in "$APP"/PlugIns/*.appex; do
+            [ -d "$EXT" ] && codesign --force --sign - --entitlements sideload.entitlements "$EXT"
+          done
+          codesign --force --sign - --entitlements sideload.entitlements "$APP"
+          ls "$APP/PlugIns" || true
+          codesign -d --entitlements :- "$APP"
+
       - name: Montar o .ipa
         run: |
           APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)

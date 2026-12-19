@@ -14,6 +14,8 @@ export type TeamGoal = {
   member_count: number;
   /** Quando você entrou (ms): corridas anteriores não contam. */
   joined_at_ms: number;
+  /** Pedaladas também contam (servidores antigos não mandam: só corridas). */
+  includes_bike?: boolean;
 };
 
 export type TeamMemberProgress = {
@@ -31,6 +33,7 @@ export type TeamFeedItem = {
   started_at_ms: number;
   distance_m: number;
   duration_ms: number;
+  kind?: 'run' | 'bike';
 };
 
 export type TeamGoalProgress = {
@@ -51,4 +54,5 @@ export type NewTeamGoal = {
   target_kind: TeamTargetKind;
   target_value: number;
   display_name: string;
+  includes_bike: boolean;
 };

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, Switch, TextInput, View } from 'react-native';
 
-import { AppText, Button, Card, SegmentedControl, Stepper } from '@/components/ui';
+import { AppIcon, AppText, Button, Card, SegmentedControl, Stepper } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { TeamPeriod, TeamTargetKind } from '@/types/team';
 import { formatTarget } from '../teamFormat';
@@ -12,6 +12,8 @@ export type TeamGoalFormValues = {
   targetKind: TeamTargetKind;
   /** km (distância) ou número de corridas. */
   targetAmount: number;
+  /** Pedaladas também contam. */
+  includesBike: boolean;
 };
 
 const NAME_MAX_LENGTH = 40;
@@ -39,6 +41,7 @@ export function TeamGoalForm({ isSaving, onSubmit }: TeamGoalFormProps) {
   const [targetKind, setTargetKind] = useState<TeamTargetKind>('distance');
   const [targetAmount, setTargetAmount] = useState(DEFAULT_TARGET.distance.week);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [includesBike, setIncludesBike] = useState(false);
 
   const changePeriod = (next: TeamPeriod) => {
     setPeriod(next);
@@ -56,7 +59,7 @@ export function TeamGoalForm({ isSaving, onSubmit }: TeamGoalFormProps) {
       return;
     }
     setNameError(null);
-    onSubmit({ name: name.trim(), period, targetKind, targetAmount });
+    onSubmit({ name: name.trim(), period, targetKind, targetAmount, includesBike });
   };
 
   const limits = STEPPER[targetKind];
@@ -130,8 +133,26 @@ export function TeamGoalForm({ isSaving, onSubmit }: TeamGoalFormProps) {
           />
           <AppText variant="caption" color={colors.textMuted}>
             A soma de todos precisa chegar a {formatTarget(targetKind, targetValue)} por{' '}
-            {period === 'week' ? 'semana (domingo a sábado)' : 'mês'}. Só contam corridas feitas depois de cada um
+            {period === 'week' ? 'semana (domingo a sábado)' : 'mês'}. Só contam atividades feitas depois de cada um
             entrar.
+          </AppText>
+        </View>
+
+        <View style={styles.field}>
+          <View style={styles.switchRow}>
+            <AppIcon name="bike" size={18} color={colors.primary} />
+            <AppText variant="bodyStrong" style={styles.flex}>
+              Pedaladas contam
+            </AppText>
+            <Switch
+              value={includesBike}
+              onValueChange={setIncludesBike}
+              trackColor={{ true: colors.primary, false: colors.surfaceMuted }}
+              accessibilityLabel="Pedaladas contam para a meta do grupo"
+            />
+          </View>
+          <AppText variant="caption" color={colors.textMuted}>
+            {includesBike ? 'Corridas e pedaladas somam para o grupo.' : 'Só corridas somam. Pedaladas ficam de fora.'}
           </AppText>
         </View>
       </Card>
@@ -163,5 +184,13 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: colors.danger,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  flex: {
+    flex: 1,
   },
 });

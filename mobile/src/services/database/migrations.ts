@@ -73,6 +73,11 @@ const MIGRATIONS: readonly string[] = [
     started_at INTEGER PRIMARY KEY
   );
   `,
+  // Versão 5: pedaladas. Tudo o que já existia é corrida; a meta escolhe se aceita bike.
+  `
+  ALTER TABLE activities ADD COLUMN kind TEXT NOT NULL DEFAULT 'run';
+  ALTER TABLE weekly_goal ADD COLUMN includes_bike INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 type UserVersionRow = { user_version: number };

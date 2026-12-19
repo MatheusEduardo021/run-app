@@ -11,7 +11,8 @@ import { RouteShareCard } from './RouteShareCard';
 
 type ActivityReportViewProps = {
   activityId: number;
-  title: string;
+  /** Texto fixo, ou calculado a partir da atividade (ex.: "Pedalada concluída!"). */
+  title: string | ((activity: ActivityDetail | null) => string);
   showBack: boolean;
   /** Botões extras no final (ex.: CONCLUÍDO no resumo, Excluir no histórico). */
   renderFooter?: (activity: ActivityDetail) => ReactNode;
@@ -30,15 +31,15 @@ export function ActivityReportView({ activityId, title, showBack, renderFooter, 
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title={title} showBack={showBack} />
+      <ScreenHeader title={typeof title === 'function' ? title(activity ?? null) : title} showBack={showBack} />
 
       {isLoading && !activity ? (
         <ActivityIndicator color={colors.primaryDark} style={styles.loading} />
       ) : error || !activity ? (
         <EmptyState
           icon="alert"
-          title="Corrida não encontrada"
-          message="Não foi possível carregar os dados desta corrida."
+          title="Atividade não encontrada"
+          message="Não foi possível carregar os dados desta atividade."
         />
       ) : (
         <>

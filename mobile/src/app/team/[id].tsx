@@ -109,6 +109,7 @@ export default function TeamGoalScreen() {
       <Card style={styles.card}>
         <AppText variant="label" color={colors.textSecondary}>
           {periodLabel(group.period)} · {formatPeriodRange(progress)}
+          {group.includes_bike ? ' · corrida + bike' : ''}
         </AppText>
         <AppText variant="metric">
           {formatTarget(group.target_kind, progress.total)}
@@ -172,7 +173,8 @@ export default function TeamGoalScreen() {
             {progress.feed.map((item) => (
               <View key={`${item.display_name}-${item.started_at_ms}`} style={styles.memberRow}>
                 <AppText variant="body" style={styles.flex} numberOfLines={1}>
-                  <AppText variant="bodyStrong">{item.is_me ? 'Você' : item.display_name}</AppText> correu{' '}
+                  <AppText variant="bodyStrong">{item.is_me ? 'Você' : item.display_name}</AppText>{' '}
+                  {item.kind === 'bike' ? 'pedalou' : 'correu'}{' '}
                   {formatKm(item.distance_m)} km em {formatDurationShort(item.duration_ms)}
                 </AppText>
                 <AppText variant="caption" color={colors.textMuted}>

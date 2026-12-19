@@ -2,10 +2,18 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppIcon, AppText, Card } from '@/components/ui';
 import { colors, spacing } from '@/theme';
-import { formatGoalDistance, isQualifyingRun, runBonusMeters, runsLabel, type GoalProgress } from '../goalProgress';
+import type { ActivityKind } from '@/types/activity';
+import {
+  countsForGoal,
+  formatGoalDistance,
+  isQualifyingRun,
+  runBonusMeters,
+  runsLabel,
+  type GoalProgress,
+} from '../goalProgress';
 
 type GoalRunResultProps = {
-  run: { distanceMeters: number };
+  run: { distanceMeters: number; kind: ActivityKind };
   progress: GoalProgress;
 };
 
@@ -37,7 +45,9 @@ export function GoalRunResult({ run, progress }: GoalRunResultProps) {
           ? progress.completed
             ? `Meta da semana batida: ${Math.min(progress.qualifyingRuns, goal.runsPerWeek)}/${goal.runsPerWeek}. 🏆`
             : `${progress.qualifyingRuns}/${goal.runsPerWeek} nesta semana. Faltam ${runsLabel(progress.remainingRuns)}.`
-          : `Faltaram ${formatGoalDistance(missing)} para chegar a ${formatGoalDistance(goal.minDistanceMeters)}.`}
+          : !countsForGoal(run, goal)
+            ? 'Sua meta semanal conta só corridas. Para valer pedaladas, ligue "Pedaladas contam" na meta.'
+            : `Faltaram ${formatGoalDistance(missing)} para chegar a ${formatGoalDistance(goal.minDistanceMeters)}.`}
       </AppText>
     </Card>
   );

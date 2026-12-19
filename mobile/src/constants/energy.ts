@@ -5,8 +5,10 @@
  */
 export const DEFAULT_WEIGHT_KG = 70;
 
-/** Faixas de velocidade (km/h) e o MET correspondente, em ordem crescente. */
-export const MET_BY_SPEED_KMH: readonly { maxSpeedKmh: number; met: number }[] = [
+export type MetBand = { maxSpeedKmh: number; met: number };
+
+/** Faixas de velocidade (km/h) e o MET correspondente, em ordem crescente. Caminhada/corrida. */
+export const MET_BY_SPEED_KMH: readonly MetBand[] = [
   { maxSpeedKmh: 3.2, met: 2.0 },
   { maxSpeedKmh: 5.6, met: 3.5 },
   { maxSpeedKmh: 7.0, met: 5.0 },
@@ -18,4 +20,14 @@ export const MET_BY_SPEED_KMH: readonly { maxSpeedKmh: number; met: number }[] =
   { maxSpeedKmh: 14.5, met: 12.3 },
   { maxSpeedKmh: 16.1, met: 12.8 },
   { maxSpeedKmh: Number.POSITIVE_INFINITY, met: 14.5 },
+];
+
+/** O mesmo para pedalar (bicicleta em terreno plano, Compendium). */
+export const BIKE_MET_BY_SPEED_KMH: readonly MetBand[] = [
+  { maxSpeedKmh: 16, met: 4.0 },
+  { maxSpeedKmh: 19, met: 6.8 },
+  { maxSpeedKmh: 22.5, met: 8.0 },
+  { maxSpeedKmh: 25.5, met: 10.0 },
+  { maxSpeedKmh: 30.5, met: 12.0 },
+  { maxSpeedKmh: Number.POSITIVE_INFINITY, met: 15.8 },
 ];

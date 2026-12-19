@@ -2,7 +2,7 @@
   "expo": {
     "name": "Run!",
     "slug": "pace",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -64,7 +64,8 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-secure-store",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-widgets"
     ],
     "scheme": "pace",
     "experiments": {

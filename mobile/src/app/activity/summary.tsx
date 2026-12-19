@@ -28,11 +28,11 @@ export default function ActivitySummaryScreen() {
   return (
     <ActivityReportView
       activityId={activityId}
-      title="Corrida concluída!"
+      title={(activity) => (activity?.kind === 'bike' ? 'Pedalada concluída!' : 'Corrida concluída!')}
       showBack={false}
       renderExtra={(activity) => (
         <>
-          <RunPointsBanner run={activity} />
+          {activity.kind === 'run' ? <RunPointsBanner run={activity} /> : null}
           {goal.data ? <GoalRunResult run={activity} progress={goal.data} /> : null}
         </>
       )}

@@ -2,11 +2,18 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Screen, ScreenHeader } from '@/components/ui';
+import { AppText, Button, Card, Screen, ScreenHeader, SegmentedControl } from '@/components/ui';
+import {
+  ACTIVITY_KIND_OPTIONS,
+  ACTIVITY_KINDS,
+  getLastActivityKind,
+  setLastActivityKind,
+} from '@/features/running/activityKind';
 import { Countdown } from '@/features/running/components/Countdown';
 import { ReadinessPanel } from '@/features/running/components/ReadinessPanel';
 import { useLocationReadiness } from '@/features/running/useLocationReadiness';
 import { colors, spacing } from '@/theme';
+import type { ActivityKind } from '@/types/activity';
 
 /**
  * Preparação da corrida: explica o uso do GPS, pede permissão,
@@ -15,13 +22,27 @@ import { colors, spacing } from '@/theme';
 export default function PrepareActivityScreen() {
   const { step, isPreciseLocation, requestPermission } = useLocationReadiness();
   const [isCountingDown, setIsCountingDown] = useState(false);
+  const [kind, setKind] = useState<ActivityKind>(getLastActivityKind);
 
-  const startRun = () => router.replace('/activity/running');
+  const chooseKind = (next: ActivityKind) => {
+    setKind(next);
+    setLastActivityKind(next);
+  };
+  const startRun = () => router.replace({ pathname: '/activity/running', params: { kind } });
 
   return (
     <View style={styles.fill}>
       <Screen edges={['top', 'bottom']}>
-        <ScreenHeader title="Preparar corrida" showBack />
+        <ScreenHeader title="Preparar atividade" showBack />
+
+        <View style={styles.kind}>
+          <SegmentedControl options={ACTIVITY_KIND_OPTIONS} value={kind} onChange={chooseKind} />
+          <AppText variant="caption" color={colors.textSecondary} align="center">
+            {kind === 'bike'
+              ? 'Calorias calculadas para pedalar e filtros do GPS ajustados para velocidades maiores.'
+              : 'Para correr ou caminhar.'}
+          </AppText>
+        </View>
 
         <Card tone="muted" style={styles.explanation}>
           <AppText variant="subheading">Por que o Run! usa o GPS?</AppText>
@@ -47,6 +68,7 @@ export default function PrepareActivityScreen() {
 
         <ActionArea
           step={step.kind}
+          startLabel={`Iniciar ${ACTIVITY_KINDS[kind].label.toLowerCase()}`}
           onRequestPermission={requestPermission}
           onStart={() => setIsCountingDown(true)}
         />
@@ -59,12 +81,13 @@ export default function PrepareActivityScreen() {
 
 type ActionAreaProps = {
   step: ReturnType<typeof useLocationReadiness>['step']['kind'];
+  startLabel: string;
   onRequestPermission: () => Promise<void>;
   onStart: () => void;
 };
 
 /** O botão mostrado depende da etapa em que estamos. */
-function ActionArea({ step, onRequestPermission, onStart }: ActionAreaProps) {
+function ActionArea({ step, startLabel, onRequestPermission, onStart }: ActionAreaProps) {
   switch (step) {
     case 'services-disabled':
       return (
@@ -87,7 +110,7 @@ function ActionArea({ step, onRequestPermission, onStart }: ActionAreaProps) {
         </Hint>
       );
     case 'ready':
-      return <Button label="Iniciar corrida" icon="play" onPress={onStart} />;
+      return <Button label={startLabel} icon="play" onPress={onStart} />;
     case 'checking':
       return null;
   }
@@ -109,6 +132,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   explanation: {
+    gap: spacing.xs,
+  },
+  kind: {
     gap: spacing.xs,
   },
   warning: {

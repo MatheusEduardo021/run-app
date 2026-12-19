@@ -20,6 +20,7 @@ const DEFAULT_GOAL: WeeklyGoal = {
   remindersEnabled: true,
   reminderHour: 18,
   reminderMinute: 0,
+  includesBike: false,
 };
 
 const presetFor = (hour: number, minute: number): ReminderOption =>
@@ -38,6 +39,7 @@ export function GoalForm({ initialGoal, isSaving, onSave, onRemove }: GoalFormPr
   const [runsPerWeek, setRunsPerWeek] = useState(start.runsPerWeek);
   const [minKm, setMinKm] = useState(start.minDistanceMeters / 1000);
   const [remindersEnabled, setRemindersEnabled] = useState(start.remindersEnabled);
+  const [includesBike, setIncludesBike] = useState(start.includesBike);
   const [time, setTime] = useState({ hour: start.reminderHour, minute: start.reminderMinute });
   const [option, setOption] = useState<ReminderOption>(() => presetFor(start.reminderHour, start.reminderMinute));
 
@@ -53,6 +55,7 @@ export function GoalForm({ initialGoal, isSaving, onSave, onRemove }: GoalFormPr
       remindersEnabled,
       reminderHour: time.hour,
       reminderMinute: time.minute,
+      includesBike,
     });
 
   return (
@@ -87,6 +90,26 @@ export function GoalForm({ initialGoal, isSaving, onSave, onRemove }: GoalFormPr
             meta da semana são corridas bônus.
           </AppText>
         </View>
+      </Card>
+
+      <Card style={styles.section}>
+        <View style={styles.switchRow}>
+          <AppIcon name="bike" size={18} color={colors.primary} />
+          <AppText variant="subheading" style={styles.flex}>
+            Pedaladas contam
+          </AppText>
+          <Switch
+            value={includesBike}
+            onValueChange={setIncludesBike}
+            trackColor={{ true: colors.primary, false: colors.surfaceMuted }}
+            accessibilityLabel="Pedaladas contam para a meta"
+          />
+        </View>
+        <AppText variant="caption" color={colors.textSecondary}>
+          {includesBike
+            ? 'Corridas e pedaladas valem para a meta (com a mesma distância mínima).'
+            : 'Só corridas valem para a meta. Pedaladas aparecem no histórico, mas não contam.'}
+        </AppText>
       </Card>
 
       <Card style={styles.section}>

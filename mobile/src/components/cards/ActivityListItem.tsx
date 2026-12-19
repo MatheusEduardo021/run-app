@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppIcon, AppText, PressableScale, StatChip } from '@/components/ui';
 import { colors, radius, shadows, spacing } from '@/theme';
+import { ACTIVITY_KINDS } from '@/features/running/activityKind';
 import type { ActivitySummary } from '@/types/activity';
 import { formatDistanceKm, formatDurationShort, formatShortDate, formatSpeedKmh, formatTime } from '@/utils/format';
 
@@ -10,17 +11,18 @@ type ActivityListItemProps = {
   onPress: () => void;
 };
 
-/** Linha da lista de corridas (Home e Histórico). */
+/** Linha da lista de corridas e pedaladas (Home e Histórico). */
 export function ActivityListItem({ activity, onPress }: ActivityListItemProps) {
+  const kind = ACTIVITY_KINDS[activity.kind];
   return (
     <PressableScale
       onPress={onPress}
       style={styles.card}
       accessibilityRole="button"
-      accessibilityLabel={`Corrida de ${formatDistanceKm(activity.distanceMeters)} quilômetros em ${formatShortDate(activity.startedAt)}`}
+      accessibilityLabel={`${kind.label} de ${formatDistanceKm(activity.distanceMeters)} quilômetros em ${formatShortDate(activity.startedAt)}`}
     >
       <View style={styles.iconCircle}>
-        <AppIcon name="run" size={22} color={colors.primaryDark} />
+        <AppIcon name={kind.icon} size={22} color={colors.primaryDark} />
       </View>
       <View style={styles.body}>
         <AppText variant="subheading">{formatDistanceKm(activity.distanceMeters)} km</AppText>

@@ -9,7 +9,7 @@ import {
   type LocationReading,
   type StopWatching,
 } from '@/services/location/locationService';
-import type { ActivityMetrics } from '@/types/activity';
+import type { ActivityKind, ActivityMetrics } from '@/types/activity';
 import {
   applyReading,
   computeMetrics,
@@ -62,9 +62,9 @@ const CLOCK_TICK_MS = 1000;
 const GPS_RETRY_MS = 2000;
 const GPS_SEARCHING_MESSAGE = 'Sinal do GPS fraco. Procurando de novo…';
 
-export function useActivityTracker(weightKg: number | null): ActivityTracker {
+export function useActivityTracker(weightKg: number | null, kind: ActivityKind): ActivityTracker {
   const db = useSQLiteContext();
-  const [state, dispatch] = useReducer(reducer, undefined, () => createTrackingState(Date.now()));
+  const [state, dispatch] = useReducer(reducer, undefined, () => createTrackingState(Date.now(), kind));
   const [now, setNow] = useState(() => Date.now());
   const [gpsError, setGpsError] = useState<string | null>(null);
   const stopWatchingRef = useRef<StopWatching | null>(null);
@@ -149,6 +149,7 @@ export function useActivityTracker(weightKg: number | null): ActivityTracker {
     // permitindo tentar de novo sem perder a corrida.
     const activityId = await insertActivity(db, {
       ...metrics,
+      kind: finalState.kind,
       startedAt: finalState.startedAt,
       endedAt,
       points: finalState.points,

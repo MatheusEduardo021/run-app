@@ -1,11 +1,12 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { ActivityDetail, ActivitySummary, NewActivity, TrackPoint } from '@/types/activity';
+import type { ActivityDetail, ActivityKind, ActivitySummary, NewActivity, TrackPoint } from '@/types/activity';
 
 /** Tudo o que envolve SQL de corridas e pontos GPS fica neste arquivo. */
 
 type ActivityRow = {
   id: number;
+  kind: string;
   started_at: number;
   ended_at: number;
   duration_ms: number;
@@ -27,10 +28,13 @@ type PointRow = {
 };
 
 const ACTIVITY_COLUMNS =
-  'id, started_at, ended_at, duration_ms, distance_m, avg_speed_kmh, max_speed_kmh, energy_kcal, point_count';
+  'id, kind, started_at, ended_at, duration_ms, distance_m, avg_speed_kmh, max_speed_kmh, energy_kcal, point_count';
+
+const toKind = (value: string): ActivityKind => (value === 'bike' ? 'bike' : 'run');
 
 const toSummary = (row: ActivityRow): ActivitySummary => ({
   id: row.id,
+  kind: toKind(row.kind),
   startedAt: row.started_at,
   endedAt: row.ended_at,
   durationMs: row.duration_ms,
@@ -62,8 +66,9 @@ export async function insertActivity(db: SQLiteDatabase, activity: NewActivity):
   await db.withExclusiveTransactionAsync(async (txn) => {
     const result = await txn.runAsync(
       `INSERT INTO activities
-        (started_at, ended_at, duration_ms, distance_m, avg_speed_kmh, max_speed_kmh, energy_kcal, point_count, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (kind, started_at, ended_at, duration_ms, distance_m, avg_speed_kmh, max_speed_kmh, energy_kcal, point_count, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      activity.kind,
       activity.startedAt,
       activity.endedAt,
       Math.round(activity.durationMs),

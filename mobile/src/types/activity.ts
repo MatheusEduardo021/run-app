@@ -1,3 +1,6 @@
+/** Tipo da atividade: corrida (ou caminhada) ou pedalada. */
+export type ActivityKind = 'run' | 'bike';
+
 /** Um ponto GPS aceito pelos filtros durante a corrida. */
 export type TrackPoint = {
   latitude: number;
@@ -33,6 +36,7 @@ export type ActivityMetrics = {
 /** Corrida salva no banco (sem os pontos, para listas leves). */
 export type ActivitySummary = ActivityMetrics & {
   id: number;
+  kind: ActivityKind;
   startedAt: number;
   endedAt: number;
   pointCount: number;
@@ -45,6 +49,7 @@ export type ActivityDetail = ActivitySummary & {
 
 /** Dados enviados ao banco quando o usuário toca em FINALIZAR. */
 export type NewActivity = ActivityMetrics & {
+  kind: ActivityKind;
   startedAt: number;
   endedAt: number;
   points: TrackPoint[];

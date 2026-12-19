@@ -14,7 +14,7 @@ import { dayKey } from '@/utils/date';
  *
  * - Só envia se você participa de alguma meta, e só corridas feitas DEPOIS de entrar
  *   (antes disso elas não contam, então nem saem do aparelho).
- * - Só o resumo: início, data local, distância e duração. O percurso (GPS) nunca é enviado.
+ * - Só o resumo: início, data local, tipo (corrida/bike), distância e duração. O percurso (GPS) nunca é enviado.
  * - Funciona como fila: o que falhar (sem internet) fica marcado e vai na próxima vez.
  */
 export async function syncRuns(db: SQLiteDatabase, token: string): Promise<void> {
@@ -39,6 +39,7 @@ export async function syncRuns(db: SQLiteDatabase, token: string): Promise<void>
       local_date: dayKey(activity.startedAt),
       distance_m: activity.distanceMeters,
       duration_ms: Math.round(activity.durationMs),
+      kind: activity.kind,
     })),
   );
   await markActivitiesSynced(db, accepted);

@@ -1,5 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
@@ -9,8 +9,10 @@ import { LiveRouteMap } from '@/components/maps/LiveRouteMap';
 import { AppText } from '@/components/ui';
 import { handleRunSavedForGoal } from '@/features/goals/goalNotifications';
 import { useProfile } from '@/features/profile/ProfileProvider';
+import { ACTIVITY_KINDS, parseActivityKind } from '@/features/running/activityKind';
 import { LiveMetricsPanel } from '@/features/running/components/LiveMetricsPanel';
 import { RunControls } from '@/features/running/components/RunControls';
+import { useRunLiveActivity } from '@/features/running/liveActivity/useRunLiveActivity';
 import { useActivityTracker } from '@/features/running/useActivityTracker';
 import { colors, radius, shadows, spacing } from '@/theme';
 
@@ -23,9 +25,17 @@ export default function RunningScreen() {
   useKeepAwake();
   const db = useSQLiteContext();
   const { profile } = useProfile();
-  const tracker = useActivityTracker(profile?.weightKg ?? null);
+  const kind = parseActivityKind(useLocalSearchParams<{ kind?: string }>().kind);
+  const tracker = useActivityTracker(profile?.weightKg ?? null, kind);
   const [isFinishing, setIsFinishing] = useState(false);
   const isPaused = tracker.state.status === 'paused';
+  // Tempo e km na tela de bloqueio (Live Activity no iPhone).
+  useRunLiveActivity({
+    kind,
+    isPaused,
+    distanceMeters: tracker.metrics.distanceMeters,
+    activeDurationMs: tracker.metrics.durationMs,
+  });
 
   const finish = async () => {
     setIsFinishing(true);
@@ -70,7 +80,7 @@ export default function RunningScreen() {
         <View style={[styles.statusPill, isPaused && styles.statusPaused]}>
           <View style={[styles.statusDot, { backgroundColor: isPaused ? colors.warning : colors.accentDark }]} />
           <AppText variant="label" color={colors.textPrimary}>
-            {isPaused ? 'Pausado' : 'Gravando'}
+            {isPaused ? 'Pausado' : `Gravando ${ACTIVITY_KINDS[kind].label.toLowerCase()}`}
           </AppText>
           {tracker.state.lastAccuracy !== null ? (
             <AppText variant="caption" color={colors.textSecondary}>

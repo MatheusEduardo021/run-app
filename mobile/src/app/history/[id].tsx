@@ -46,7 +46,7 @@ export default function ActivityDetailScreen() {
   return (
     <ActivityReportView
       activityId={activityId}
-      title="Detalhes da corrida"
+      title={(activity) => (activity?.kind === 'bike' ? 'Detalhes da pedalada' : 'Detalhes da corrida')}
       showBack
       renderFooter={() => <Button label="Excluir corrida" icon="trash" variant="ghost" onPress={confirmDelete} />}
     />

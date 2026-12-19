@@ -1,6 +1,6 @@
 import { TRACKING } from '@/constants/tracking';
 import type { LocationReading } from '@/services/location/locationService';
-import type { ActivityMetrics, TrackPoint } from '@/types/activity';
+import type { ActivityKind, ActivityMetrics, TrackPoint } from '@/types/activity';
 import { estimateEnergyKcal } from '@/utils/energy';
 import { distanceBetween, metersPerSecondToKmh } from '@/utils/geo';
 
@@ -14,6 +14,7 @@ import { distanceBetween, metersPerSecondToKmh } from '@/utils/geo';
 export type TrackingStatus = 'running' | 'paused';
 
 export type TrackingState = {
+  kind: ActivityKind;
   status: TrackingStatus;
   startedAt: number;
   /** Tempo ativo acumulado até a última pausa (ms). */
@@ -32,8 +33,9 @@ export type TrackingState = {
   rejectedReadings: number;
 };
 
-export function createTrackingState(now: number): TrackingState {
+export function createTrackingState(now: number, kind: ActivityKind = 'run'): TrackingState {
   return {
+    kind,
     status: 'running',
     startedAt: now,
     accumulatedActiveMs: 0,
@@ -69,6 +71,18 @@ const isAccurateEnough = (reading: LocationReading) =>
 const minimumStepFor = (reading: LocationReading) =>
   Math.max(TRACKING.minStepMeters, (reading.accuracy ?? 0) * 0.5);
 
+/**
+ * Filtro de "parado": mesmo com o celular imóvel, a posição do GPS passeia
+ * alguns metros e isso somava distância (ex.: 40 m parado mexendo no app).
+ * - Se o GPS informa a velocidade (Doppler, bem confiável), abaixo do mínimo = parado.
+ * - Sem velocidade, só aceitamos um passo maior que o próprio erro do GPS.
+ */
+function isMoving(kind: ActivityKind, reading: LocationReading, stepMeters: number): boolean {
+  if (stepMeters < minimumStepFor(reading)) return false;
+  if (reading.speedMps !== null) return reading.speedMps >= TRACKING.byKind[kind].minMovingSpeedMps;
+  return stepMeters >= Math.max(TRACKING.minStepMeters, reading.accuracy ?? 0);
+}
+
 const toTrackPoint = (reading: LocationReading, segment: number): TrackPoint => ({ ...reading, segment });
 
 export function applyReading(state: TrackingState, reading: LocationReading): TrackingState {
@@ -97,15 +111,18 @@ export function applyReading(state: TrackingState, reading: LocationReading): Tr
   const stepSeconds = (reading.timestamp - anchor.timestamp) / 1000;
   const impliedSpeed = stepMeters / stepSeconds;
 
+  const limits = TRACKING.byKind[state.kind];
+
   // Salto impossível (ex.: GPS "teleportou" 200 m em 1 s): descarta.
-  if (impliedSpeed > TRACKING.maxPlausibleSpeedMps) {
+  if (impliedSpeed > limits.maxPlausibleSpeedMps) {
     return { ...state, rejectedReadings: state.rejectedReadings + 1, lastAccuracy: reading.accuracy };
   }
 
-  const moved = stepMeters >= minimumStepFor(reading);
+  const moved = isMoving(state.kind, reading, stepMeters);
   // Preferimos a velocidade do próprio GPS (medida pelo efeito Doppler, mais estável);
-  // sem ela, usamos deslocamento ÷ tempo.
-  const speedSample = Math.min(reading.speedMps ?? (moved ? impliedSpeed : 0), TRACKING.maxPlausibleSpeedMps);
+  // sem ela, usamos deslocamento ÷ tempo. Parado, a amostra é zero.
+  const rawSpeed = reading.speedMps ?? (moved ? impliedSpeed : 0);
+  const speedSample = rawSpeed < limits.minMovingSpeedMps ? 0 : Math.min(rawSpeed, limits.maxPlausibleSpeedMps);
   const smoothedSpeedMps = smooth(state.smoothedSpeedMps, speedSample);
 
   const activeMs = getActiveDurationMs(state, reading.timestamp);
@@ -167,7 +184,7 @@ export function computeMetrics(state: TrackingState, now: number, weightKg: numb
     durationMs,
     averageSpeedKmh,
     maxSpeedKmh: state.maxSpeedMps !== null ? metersPerSecondToKmh(state.maxSpeedMps) : null,
-    energyKcal: estimateEnergyKcal(averageSpeedKmh, durationMs, weightKg),
+    energyKcal: estimateEnergyKcal(averageSpeedKmh, durationMs, weightKg, state.kind),
   };
 }
 

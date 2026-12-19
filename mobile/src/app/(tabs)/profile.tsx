@@ -72,7 +72,7 @@ export default function ProfileScreen() {
       </Card>
 
       <View style={styles.row}>
-        <MetricCard icon="run" label="Corridas" value={String(totals?.activityCount ?? 0)} />
+        <MetricCard icon="run" label="Atividades" value={String(totals?.activityCount ?? 0)} />
         <MetricCard icon="distance" label="Distância total" value={formatDistanceKm(totals?.distanceMeters ?? 0)} unit="km" />
       </View>
       <MetricCard icon="time" label="Tempo total em atividade" value={formatDurationShort(totals?.durationMs ?? 0)} />
