@@ -24,6 +24,9 @@ export function Screen({ children, scrollable = true, edges = ['top'], contentSt
           contentContainerStyle={[styles.content, contentStyle]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          // O iOS soma sozinho a altura da barra de abas no fim da rolagem, para o último
+          // conteúdo não ficar escondido atrás dela (o React Native desliga isso por padrão).
+          contentInsetAdjustmentBehavior="automatic"
         >
           {children}
         </ScrollView>

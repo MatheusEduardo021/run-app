@@ -21,6 +21,8 @@ export default function HistoryScreen() {
         data={activities}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.content}
+        // Espaço para a barra de abas no fim da lista (veja Screen.tsx).
+        contentInsetAdjustmentBehavior="automatic"
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         refreshing={isLoading && activities.length > 0}
         onRefresh={reload}
