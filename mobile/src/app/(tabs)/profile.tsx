@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import * as Updates from 'expo-updates';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
@@ -93,7 +94,7 @@ export default function ProfileScreen() {
           icon="iphone"
           text="Suas corridas ficam neste iPhone. Nas metas em grupo, só o resumo (data, distância e tempo) é compartilhado com o grupo."
         />
-        <PrivacyItem icon="location" text="A localização só é usada durante uma corrida iniciada por você, com o app aberto." />
+        <PrivacyItem icon="location" text="A localização só é usada durante uma corrida iniciada por você (mesmo com a tela travada)." />
         <PrivacyItem icon="offline" text="Nenhuma coordenada é enviada para servidores externos." />
         <Button
           label="Permissões nos Ajustes do iPhone"
@@ -110,6 +111,10 @@ export default function ProfileScreen() {
         </AppText>
         <Button label="Apagar histórico" icon="trash" variant="danger" onPress={confirmDeleteHistory} />
       </Card>
+
+      <AppText variant="caption" color={colors.textSecondary} align="center">
+        {appVersionLabel()}
+      </AppText>
     </Screen>
   );
 }
@@ -146,3 +151,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+
+/** Ex.: "Run! 1.1.0 · atualização de 18/12, 21:05" (ou "versão instalada" sem atualização pelo ar). */
+function appVersionLabel() {
+  const version = Updates.runtimeVersion ?? 'dev';
+  if (Updates.isEmbeddedLaunch || !Updates.createdAt) return `Run! ${version} · versão instalada`;
+  const when = Updates.createdAt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return `Run! ${version} · atualização de ${when}`;
+}
