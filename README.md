@@ -15,6 +15,13 @@ Se a rede bloquear a conexão, use `npx expo start --tunnel`.
 Todas as bibliotecas usadas existem dentro do Expo Go, então **não é preciso um development build** para testar.
 No Expo Go os textos de permissão exibidos são os do próprio Expo Go; os textos do Run! (em `app.json`) aparecem no build instalável.
 
+## Baixar o app
+
+A release [**download**](https://github.com/MatheusEduardo021/run-app/releases/tag/download) sempre tem a versão mais recente dos dois (cada build troca o seu arquivo):
+
+- Android: [Run.apk](https://github.com/MatheusEduardo021/run-app/releases/download/download/Run.apk)
+- iPhone: [Run.ipa](https://github.com/MatheusEduardo021/run-app/releases/download/download/Run.ipa) (instale com o Sideloadly)
+
 ## Instalar no iPhone sem o Expo Go (grátis)
 
 1. No GitHub: aba **Actions** > **iPhone (Sideloadly)** > **Run workflow**. Em uns 10 minutos sai um Release com o `Run.ipa`.
