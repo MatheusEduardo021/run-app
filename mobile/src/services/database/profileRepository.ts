@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { resolveStoredAvatar, toStoredAvatar } from '@/services/files/avatarStorage';
 import type { ProfileInput, UserProfile } from '@/types/profile';
 
 /**
@@ -15,7 +16,7 @@ type ProfileRow = {
 
 const toProfile = (row: ProfileRow): UserProfile => ({
   nickname: row.nickname,
-  avatarUri: row.avatar_uri,
+  avatarUri: resolveStoredAvatar(row.avatar_uri),
   weightKg: row.weight_kg,
 });
 
@@ -38,7 +39,7 @@ export async function saveProfile(db: SQLiteDatabase, input: ProfileInput): Prom
        weight_kg = excluded.weight_kg,
        updated_at = excluded.updated_at`,
     input.nickname,
-    input.avatarUri,
+    toStoredAvatar(input.avatarUri),
     input.weightKg,
     now,
     now,
