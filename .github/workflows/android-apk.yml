@@ -28,6 +28,9 @@ jobs:
       # Variáveis EXPO_PUBLIC_* entram no app na hora de empacotar o JavaScript.
       EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
       EXPO_PUBLIC_SIDELOAD_BUILD: "1"
+      # Login com Google (IDs públicos do Google Cloud, não são segredos).
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 577218459899-o4e3bkencjhli2qilouunb5irbdqsdoc.apps.googleusercontent.com
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: 577218459899-irrr7ls4kd3aa9vf8d97hffrq9vem9mm.apps.googleusercontent.com
       EXPO_NO_TELEMETRY: "1"
     defaults:
       run:

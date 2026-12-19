@@ -74,7 +74,9 @@ export default function LoginScreen() {
           </AppText>
           <AppText variant="body" color={colors.textSecondary} align="center">
             {IS_SIDELOAD_BUILD
-              ? 'Use seu e-mail e uma senha. Suas corridas continuam salvas neste aparelho.'
+              ? showSocial
+                ? 'Entre com sua conta Google ou com e-mail e senha. Suas corridas continuam salvas neste aparelho.'
+                : 'Use seu e-mail e uma senha. Suas corridas continuam salvas neste aparelho.'
               : 'Use sua conta Apple (iCloud), Google ou e-mail. Suas corridas continuam salvas neste aparelho.'}
           </AppText>
         </View>
