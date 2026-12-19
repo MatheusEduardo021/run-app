@@ -4,15 +4,15 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppText, Button, Card, SectionHeader } from '@/components/ui';
 import { NetworkError } from '@/services/api/apiClient';
 import { colors, spacing } from '@/theme';
-import { useTeamGoals } from '../useTeamGoals';
+import type { useTeamGoals } from '../useTeamGoals';
 import { TeamGoalCard } from './TeamGoalCard';
 
 /**
  * Seção "Metas em grupo" da aba Desafios: metas com amigos, em que a soma de todos
  * precisa bater o alvo da semana ou do mês.
  */
-export function TeamGoalsSection() {
-  const { data: goals, error, isLoading, reload } = useTeamGoals();
+export function TeamGoalsSection({ query }: { query: ReturnType<typeof useTeamGoals> }) {
+  const { data: goals, error, isLoading, reload } = query;
   const today = new Date();
 
   return (

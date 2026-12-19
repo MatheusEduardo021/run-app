@@ -6,6 +6,7 @@ import { LevelCard } from '@/features/challenges/components/LevelCard';
 import { MissionRow } from '@/features/challenges/components/MissionRow';
 import { useChallenges } from '@/features/challenges/useChallenges';
 import { TeamGoalsSection } from '@/features/team/components/TeamGoalsSection';
+import { useTeamGoals } from '@/features/team/useTeamGoals';
 import { useToday } from '@/hooks/useToday';
 import { colors, spacing } from '@/theme';
 
@@ -15,7 +16,9 @@ import { colors, spacing } from '@/theme';
  */
 export default function ChallengesScreen() {
   const now = useToday();
-  const { data: state, error, isLoading } = useChallenges(now);
+  const { data: state, error, isLoading, reload } = useChallenges(now);
+  const teamGoals = useTeamGoals();
+  const refreshAll = () => Promise.all([teamGoals.reload(), reload()]);
 
   // Conquistas em duas colunas.
   const achievementRows = state
@@ -29,10 +32,10 @@ export default function ChallengesScreen() {
   const missionsDone = state?.missions.filter((mission) => mission.done).length ?? 0;
 
   return (
-    <Screen>
+    <Screen onRefresh={refreshAll}>
       <ScreenHeader title="Desafios" large />
 
-      <TeamGoalsSection />
+      <TeamGoalsSection query={teamGoals} />
 
       {error ? (
         <EmptyState icon="alert" title="Erro ao carregar" message="Não foi possível calcular seus pontos." />

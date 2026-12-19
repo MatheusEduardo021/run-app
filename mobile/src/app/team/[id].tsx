@@ -30,7 +30,7 @@ export default function TeamGoalScreen() {
   const params = useLocalSearchParams<{ id: string; created?: string }>();
   const id = parseIdParam(params.id);
   const { session } = useAuth();
-  const { data: progress, error, isLoading } = useTeamGoal(id);
+  const { data: progress, error, isLoading, reload } = useTeamGoal(id);
   const today = new Date();
 
   if (id === null) {
@@ -75,7 +75,7 @@ export default function TeamGoalScreen() {
 
   if (!progress) {
     return (
-      <Screen>
+      <Screen onRefresh={reload}>
         <ScreenHeader title="Meta em grupo" showBack />
         {error ? (
           <EmptyState icon="alert" title="Não foi possível carregar" message={error.message} />
@@ -92,7 +92,7 @@ export default function TeamGoalScreen() {
   const canInvite = group.member_count < MAX_TEAM_MEMBERS;
 
   return (
-    <Screen>
+    <Screen onRefresh={reload}>
       <ScreenHeader title={group.name} showBack />
 
       {params.created === '1' && group.member_count === 1 ? (
@@ -188,7 +188,7 @@ export default function TeamGoalScreen() {
 
       <AppText variant="caption" color={colors.textMuted}>
         Só o resumo das corridas (data, distância e tempo) é compartilhado com o grupo. O percurso fica só no seu
-        iPhone.
+        celular.
       </AppText>
 
       <Button label="Sair da meta" variant="ghost" onPress={() => confirmLeave(group)} />
