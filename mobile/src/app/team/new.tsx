@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
+
 
 import { Screen, ScreenHeader } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { TeamGoalForm, type TeamGoalFormValues } from '@/features/team/components/TeamGoalForm';
 import { createTeamGoal } from '@/services/api/teamApi';
+import { Alert } from '@/utils/alert';
 
 /** Criar uma meta em grupo. Ao criar, abre os detalhes, onde está o botão de convidar. */
 export default function NewTeamGoalScreen() {

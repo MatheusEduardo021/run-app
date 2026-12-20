@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { MetricCard } from '@/components/cards/MetricCard';
 import { AppIcon, AppText, Avatar, Button, Card, Screen, ScreenHeader, type IconName } from '@/components/ui';
@@ -13,6 +13,7 @@ import { useFocusedQuery } from '@/hooks/useFocusedQuery';
 import { deleteAllActivities, getLifetimeTotals } from '@/services/database/activityRepository';
 import { colors, spacing } from '@/theme';
 import { formatDistanceKm, formatDurationShort } from '@/utils/format';
+import { Alert } from '@/utils/alert';
 
 /** Perfil: dados do usuário, totais acumulados, privacidade e apagar histórico. */
 export default function ProfileScreen() {
@@ -25,7 +26,7 @@ export default function ProfileScreen() {
   const confirmDeleteHistory = () => {
     Alert.alert(
       'Apagar todo o histórico?',
-      'Todas as corridas, percursos e estatísticas serão apagados deste iPhone. Essa ação NÃO pode ser desfeita. Seu perfil será mantido.',
+      'Todas as corridas, percursos e estatísticas serão apagados deste aparelho. Essa ação NÃO pode ser desfeita. Seu perfil será mantido.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -48,7 +49,7 @@ export default function ProfileScreen() {
   };
 
   const confirmSignOut = () => {
-    Alert.alert('Sair da conta?', 'Suas corridas e seu perfil continuam salvos neste iPhone.', [
+    Alert.alert('Sair da conta?', 'Suas corridas e seu perfil continuam salvos neste aparelho.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Sair', style: 'destructive', onPress: () => void signOut() },
     ]);
@@ -92,12 +93,12 @@ export default function ProfileScreen() {
         <AppText variant="subheading">Privacidade</AppText>
         <PrivacyItem
           icon="iphone"
-          text="Suas corridas ficam neste iPhone. Nas metas em grupo, só o resumo (data, distância e tempo) é compartilhado com o grupo."
+          text="Suas corridas ficam neste aparelho. Nas metas em grupo, só o resumo (data, distância e tempo) é compartilhado com o grupo."
         />
         <PrivacyItem icon="location" text="A localização só é usada durante uma corrida iniciada por você (mesmo com a tela travada)." />
         <PrivacyItem icon="offline" text="Nenhuma coordenada é enviada para servidores externos." />
         <Button
-          label="Permissões nos Ajustes do iPhone"
+          label="Permissões nos Ajustes do aparelho"
           icon="settings"
           variant="ghost"
           onPress={() => void Linking.openSettings()}

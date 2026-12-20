@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIcon, AppText, Avatar, Button, Card, PressableScale } from '@/components/ui';
 import { persistAvatar } from '@/services/files/avatarStorage';
@@ -7,7 +7,8 @@ import { colors, radius, spacing, typography } from '@/theme';
 import type { ProfileInput, UserProfile } from '@/types/profile';
 import { showActionSheet } from '@/utils/actionSheet';
 import { NICKNAME_MAX_LENGTH, parseWeight, validateNickname } from '../profileValidation';
-import { useAvatarPicker } from '../useAvatarPicker';
+import { useAvatarPicker } from '../useAvatarPicker';
+import { Alert } from '@/utils/alert';
 
 type ProfileFormProps = {
   initialProfile?: UserProfile | null;

@@ -2,7 +2,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LiveRouteMap } from '@/components/maps/LiveRouteMap';
@@ -14,7 +14,8 @@ import { LiveMetricsPanel } from '@/features/running/components/LiveMetricsPanel
 import { RunControls } from '@/features/running/components/RunControls';
 import { useRunLiveActivity } from '@/features/running/liveActivity/useRunLiveActivity';
 import { useActivityTracker } from '@/features/running/useActivityTracker';
-import { colors, radius, shadows, spacing } from '@/theme';
+import { colors, radius, shadows, spacing } from '@/theme';
+import { Alert } from '@/utils/alert';
 
 /**
  * Tela da corrida em andamento.

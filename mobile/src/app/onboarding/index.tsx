@@ -25,7 +25,7 @@ export default function OnboardingScreen() {
           Bem-vindo!
         </AppText>
         <AppText variant="body" color={colors.textSecondary} align="center">
-          Registre suas corridas com o GPS do iPhone e acompanhe sua evolução. Suas corridas ficam salvas apenas
+          Registre suas corridas com o GPS do celular e acompanhe sua evolução. Suas corridas ficam salvas apenas
           neste aparelho.
         </AppText>
       </View>

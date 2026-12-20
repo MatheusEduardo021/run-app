@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert } from '@/utils/alert';
 
 export type ActionSheetOption = {
   label: string;

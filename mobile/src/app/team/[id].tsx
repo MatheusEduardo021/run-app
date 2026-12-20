@@ -1,6 +1,6 @@
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Alert, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, EmptyState, Screen, ScreenHeader, SectionHeader } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -23,7 +23,8 @@ import { leaveTeamGoal } from '@/services/api/teamApi';
 import { colors, spacing } from '@/theme';
 import type { TeamGoal } from '@/types/team';
 import { formatDurationShort } from '@/utils/format';
-import { parseIdParam } from '@/utils/params';
+import { parseIdParam } from '@/utils/params';
+import { Alert } from '@/utils/alert';
 
 /** Detalhes de uma meta em grupo: progresso do período, quem correu quanto e o convite. */
 export default function TeamGoalScreen() {

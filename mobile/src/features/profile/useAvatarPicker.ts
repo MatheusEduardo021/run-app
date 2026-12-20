@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
+import { Alert } from '@/utils/alert';
+
 
 /**
  * Abre a galeria do iPhone para escolher uma foto quadrada.

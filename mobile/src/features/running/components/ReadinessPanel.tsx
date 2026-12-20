@@ -27,7 +27,7 @@ export function ReadinessPanel({ step }: { step: ReadinessStep }) {
 
   return (
     <Card style={styles.card}>
-      <CheckRow state={services} title="Serviços de localização" detail="Precisam estar ligados no iPhone" />
+      <CheckRow state={services} title="Serviços de localização" detail="Precisam estar ligados no aparelho" />
       <CheckRow state={permission} title="Permissão do Run!" detail="Acesso à localização enquanto o app estiver em uso" />
       <CheckRow state={signal} title="Sinal GPS" detail={signalDetail} />
     </Card>

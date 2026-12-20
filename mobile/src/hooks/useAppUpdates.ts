@@ -1,7 +1,8 @@
 import { usePathname } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
+import { Alert } from '@/utils/alert';
+
 
 /**
  * Atualização pelo ar (EAS Update).

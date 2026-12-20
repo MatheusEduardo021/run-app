@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Alert } from 'react-native';
+
 
 import { Button, EmptyState, Screen, ScreenHeader } from '@/components/ui';
 import { ActivityReportView } from '@/features/activity-report/components/ActivityReportView';
 import { requestRunSync } from '@/features/team/runSync';
 import { deleteActivity } from '@/services/database/activityRepository';
-import { parseIdParam } from '@/utils/params';
+import { parseIdParam } from '@/utils/params';
+import { Alert } from '@/utils/alert';
 
 /** Detalhes de uma corrida do histórico: mesmo relatório do resumo + excluir. */
 export default function ActivityDetailScreen() {

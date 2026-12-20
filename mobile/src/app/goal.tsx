@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { Screen, ScreenHeader } from '@/components/ui';
 import { GoalForm } from '@/features/goals/components/GoalForm';
@@ -11,6 +11,7 @@ import { deleteWeeklyGoal, getWeeklyGoal, saveWeeklyGoal } from '@/services/data
 import { requestNotificationPermission } from '@/services/notifications/notificationService';
 import { colors } from '@/theme';
 import type { WeeklyGoal } from '@/types/goal';
+import { Alert } from '@/utils/alert';
 
 /** Criar, editar ou remover a meta semanal (opcional). */
 export default function GoalScreen() {

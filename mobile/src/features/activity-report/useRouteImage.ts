@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { Alert, type View } from 'react-native';
+import { type View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { PermissionDeniedError, saveImageToLibrary, shareImage } from '@/services/sharing/imageExportService';
+import { Alert } from '@/utils/alert';
 
 type ImageAction = 'save' | 'share';
 type ViewInstance = ComponentRef<typeof View>;
