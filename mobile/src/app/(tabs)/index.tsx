@@ -1,12 +1,23 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ActivityListItem } from '@/components/cards/ActivityListItem';
 import { MapBackdrop } from '@/components/decor/MapBackdrop';
-import { AppText, Avatar, BrandLogo, EmptyState, PressableScale, Screen, SectionHeader } from '@/components/ui';
+import {
+  AppText,
+  Avatar,
+  BrandLogo,
+  EmptyState,
+  PressableScale,
+  Screen,
+  SectionHeader,
+  SegmentedControl,
+} from '@/components/ui';
 import { GoalCard } from '@/features/goals/components/GoalCard';
 import { useWeeklyGoal } from '@/features/goals/useWeeklyGoal';
 import { useActivityList } from '@/features/history/useActivityList';
+import { formatWeekRange } from '@/features/history/weeks';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { useToday } from '@/hooks/useToday';
 import { GoButton } from '@/features/running/components/GoButton';
@@ -14,15 +25,25 @@ import { TotalsCard } from '@/features/statistics/components/TotalsCard';
 import { WeekStrip } from '@/features/statistics/components/WeekStrip';
 import { usePeriodStatistics } from '@/features/statistics/usePeriodStatistics';
 import { colors, spacing } from '@/theme';
+import { addDays, startOfWeek } from '@/utils/date';
 import { formatLongDate, greetingForHour } from '@/utils/format';
 
 const RECENT_LIMIT = 3;
+
+type WeekChoice = 'current' | 'last';
+const WEEK_OPTIONS: { value: WeekChoice; label: string }[] = [
+  { value: 'current', label: 'Atual' },
+  { value: 'last', label: 'Semana passada' },
+];
 
 /** Home: saudação, semana atual, botão GO!, totais da semana e corridas recentes. */
 export default function HomeScreen() {
   const { profile } = useProfile();
   const now = useToday();
-  const week = usePeriodStatistics('week', now);
+  const [weekChoice, setWeekChoice] = useState<WeekChoice>('current');
+  // "Semana passada" = qualquer instante da semana anterior (domingo a sábado).
+  const weekAnchor = weekChoice === 'current' ? now : addDays(startOfWeek(now), -7);
+  const week = usePeriodStatistics('week', weekAnchor);
   const recent = useActivityList(RECENT_LIMIT);
   const goal = useWeeklyGoal(now);
   const recentActivities = recent.data ?? [];
@@ -44,6 +65,8 @@ export default function HomeScreen() {
         <BrandLogo variant="mark" height={22} />
       </View>
 
+      <SegmentedControl options={WEEK_OPTIONS} value={weekChoice} onChange={setWeekChoice} />
+
       {/* Tocar num dia abre a tela com as corridas daquele dia. */}
       <WeekStrip
         days={week.days}
@@ -57,9 +80,13 @@ export default function HomeScreen() {
       </View>
 
       <TotalsCard
-        title="Esta semana"
+        title={weekChoice === 'current' ? 'Esta semana' : `Semana passada · ${formatWeekRange(week.start)}`}
         totals={week.totals}
-        emptyMessage="Comece a sua semana, registrando sua primeira corrida!"
+        emptyMessage={
+          weekChoice === 'current'
+            ? 'Comece a sua semana, registrando sua primeira corrida!'
+            : 'Nenhuma atividade na semana passada.'
+        }
       />
 
       {goal.isLoading && goal.data === undefined ? null : (
