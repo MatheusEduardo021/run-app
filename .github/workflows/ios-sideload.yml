@@ -62,8 +62,24 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            ENABLE_DEBUG_DYLIB=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tail -n 200
+
+      # Sem o desenho embutido, o painel da tela de bloqueio aparece preto e vazio quando a
+      # assinatura gratuita troca o App Group (veja mobile/plugins/withEmbeddedLiveActivity.js).
+      - name: Conferir o painel da tela de bloqueio
+        run: |
+          EXT=$(ls -d build/Build/Products/Release-iphoneos/*.app/PlugIns/ExpoWidgetsTarget.appex | head -1)
+          if ! grep -aq "pausedElapsed" "$EXT/ExpoWidgetsTarget"; then
+            echo "::error::O desenho do painel não foi embutido na extensão"
+            exit 1
+          fi
+          if ls "$EXT"/*.debug.dylib 2>/dev/null; then
+            echo "::error::A extensão saiu com biblioteca de depuração"
+            exit 1
+          fi
+          echo "Painel embutido na extensão"
 
       # O build sem assinatura não grava as permissões especiais (entitlements) no app.
       # O painel da tela de bloqueio (Live Activity) precisa do App Group para trocar dados
